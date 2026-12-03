@@ -224,6 +224,10 @@
     p1Wins: 0,
     p2Wins: 0,
 
+    lastBet: Number(localStorage.getItem("override27_last_bet")) || 100,
+    lastBonusAt: Number(localStorage.getItem("override27_bonus_at")) || 0,
+    stats: JSON.parse(localStorage.getItem("override27_stats") || '{"played":0,"wins":0,"bestStreak":0,"peakChips":1000,"exact27s":0,"totalWon":0}'),
+
     pendingBet: 100,
     activeBet: 0,
     phase: "BETTING", // BETTING | P1_TURN | P2_TURN | DEALER_TURN | ROUND_OVER
@@ -249,6 +253,9 @@
     menuOnlineBtn: document.getElementById("menu-online-btn"),
     menuMultiBtn: document.getElementById("menu-multi-btn"),
     menuShopBtn: document.getElementById("menu-shop-btn"),
+    menuBonusBtn: document.getElementById("menu-bonus-btn"),
+    bonusBtnText: document.getElementById("bonus-btn-text"),
+    menuStatsBtn: document.getElementById("menu-stats-btn"),
     menuSettingsBtn: document.getElementById("menu-settings-btn"),
     menuRulesBtn: document.getElementById("menu-rules-btn"),
 
@@ -284,12 +291,22 @@
     playControls: document.getElementById("play-controls"),
     roundOverControls: document.getElementById("round-over-controls"),
 
+    rebetBtn: document.getElementById("rebet-btn"),
     dealBtn: document.getElementById("deal-btn"),
     clearBetBtn: document.getElementById("clear-bet-btn"),
     hitBtn: document.getElementById("hit-btn"),
     standBtn: document.getElementById("stand-btn"),
     doubleBtn: document.getElementById("double-btn"),
     nextRoundBtn: document.getElementById("next-round-btn"),
+
+    statsModal: document.getElementById("stats-modal"),
+    closeStatsBtn: document.getElementById("close-stats-btn"),
+    stPlayed: document.getElementById("st-played"),
+    stWinrate: document.getElementById("st-winrate"),
+    stBestStreak: document.getElementById("st-best-streak"),
+    stPeakChips: document.getElementById("st-peak-chips"),
+    st27s: document.getElementById("st-27s"),
+    stTotalWon: document.getElementById("st-total-won"),
 
     victoryOverlay: document.getElementById("victory-overlay"),
     victoryCard: document.getElementById("victory-card"),
@@ -341,9 +358,16 @@
     document.body.className = `${state.equippedTheme} ${state.equippedCard} ${state.equippedRing}`;
   }
 
+  function haptic(ms = 18) {
+    if (navigator.vibrate) navigator.vibrate(ms);
+  }
+
   function saveProgress() {
     localStorage.setItem("override27_chips", String(state.chips));
     localStorage.setItem("override27_streak", String(state.streak));
+    localStorage.setItem("override27_last_bet", String(state.lastBet));
+    localStorage.setItem("override27_bonus_at", String(state.lastBonusAt));
+    localStorage.setItem("override27_stats", JSON.stringify(state.stats));
     localStorage.setItem("override27_sound", String(SoundFX.enabled));
     localStorage.setItem("override27_fast", String(state.fastMode));
     localStorage.setItem("override27_theme", state.equippedTheme);
@@ -707,6 +731,13 @@
     }, 450);
   }
 
+  function syncBonusUI() {
+    const canClaim = Date.now() - state.lastBonusAt >= 12 * 3600 * 1000;
+    el.menuBonusBtn.classList.toggle("claimed", !canClaim);
+    el.menuBonusBtn.disabled = !canClaim;
+    el.bonusBtnText.textContent = canClaim ? "DAILY +300" : "CLAIMED ✓";
+  }
+
   function showMenu() {
     leaveOnlineRoom();
     el.victoryOverlay.classList.add("hidden");
@@ -714,6 +745,7 @@
     el.menuScreen.classList.remove("hidden");
     el.menuChips.textContent = `${state.chips.toLocaleString()} CHIPS`;
     el.menuStreak.textContent = `${state.streak} Streak`;
+    syncBonusUI();
   }
 
   function launchMode(mode) {
@@ -864,7 +896,10 @@
       el.dealBtn.textContent = state.pendingBet > 0 ? `DEAL (${state.pendingBet} CHIPS)` : "SELECT CHIPS TO BET";
       el.bettingControls.classList.toggle("hidden", state.phase !== "BETTING");
       el.dealBtn.disabled = state.pendingBet <= 0 || state.pendingBet > state.chips;
+      el.rebetBtn.disabled = state.lastBet <= 0 || state.chips <= 0;
     }
+
+    el.tableFelt.classList.toggle("hot-streak", state.mode === "SOLO" && state.streak >= 3);
 
     el.playControls.classList.toggle("hidden", !isActivePlayerPhase() && state.phase !== "DEALER_TURN");
     el.roundOverControls.classList.toggle("hidden", state.phase !== "ROUND_OVER");
@@ -886,6 +921,7 @@
     SoundFX.deal();
     if (state.mode === "SOLO") {
       state.activeBet = state.pendingBet;
+      state.lastBet = state.activeBet;
       state.chips -= state.activeBet;
     } else {
       state.activeBet = 0;
@@ -1150,25 +1186,37 @@
         return;
       }
 
-      const pot = state.activeBet * 2;
+      state.stats.played += 1;
+      if (p1 === TARGET) state.stats.exact27s += 1;
+
+      const calcWinProfit = () => {
+        let profit = p1 === TARGET ? Math.round(state.activeBet * 1.5) : state.activeBet;
+        if (state.streak >= 2) profit = Math.round(profit * 1.25); // 3+ Hot Streak +25%
+        return profit;
+      };
+
       if (p1 > TARGET) {
         state.streak = 0;
         SoundFX.bust();
+        haptic([35, 30, 35]);
         showResultOverlay("loss", "BUSTED!", `YOU LOST ${state.activeBet} CHIPS`, `Your ${p1} went over 27`);
-      } else if (p2 > TARGET) {
-        state.chips += pot;
+      } else if (p2 > TARGET || p1 > p2) {
+        const profit = calcWinProfit();
+        state.chips += state.activeBet + profit;
         state.streak += 1;
+        state.stats.wins += 1;
+        state.stats.totalWon += profit;
+        if (state.streak > state.stats.bestStreak) state.stats.bestStreak = state.streak;
+        if (state.chips > state.stats.peakChips) state.stats.peakChips = state.chips;
         SoundFX.win();
-        showResultOverlay("win", "BOOYAH!!", `YOU WON +${state.activeBet} CHIPS!`, `You (${p1}) vs Dealer Bust (${p2})`);
-      } else if (p1 > p2) {
-        state.chips += pot;
-        state.streak += 1;
-        SoundFX.win();
-        const shout = p1 === TARGET ? "27! BOOYAH!!" : "BOOYAH!!";
-        showResultOverlay("win", shout, `YOU WON +${state.activeBet} CHIPS!`, `Your ${p1} vs Dealer ${p2}`);
+        haptic(35);
+        const shout = p1 === TARGET ? "27! BOOYAH!!" : state.streak >= 3 ? `🔥 ${state.streak}× BOOYAH!!` : "BOOYAH!!";
+        const reason = p2 > TARGET ? `You (${p1}) vs Dealer Bust (${p2})` : `Your ${p1} vs Dealer ${p2}`;
+        showResultOverlay("win", shout, `YOU WON +${profit.toLocaleString()} CHIPS!`, reason);
       } else if (p1 < p2) {
         state.streak = 0;
         SoundFX.bust();
+        haptic([35, 30, 35]);
         showResultOverlay("loss", "HOUSE WINS", `YOU LOST ${state.activeBet} CHIPS`, `Your ${p1} vs Dealer ${p2}`);
       } else {
         state.chips += state.activeBet;
@@ -1404,14 +1452,104 @@
   el.rulesBtn.addEventListener("click", () => el.rulesModal.classList.remove("hidden"));
   el.closeRulesBtn.addEventListener("click", () => el.rulesModal.classList.add("hidden"));
 
-  [el.shopModal, el.settingsModal, el.rulesModal].forEach((m) => {
+  // QoL: Rebet, Daily Bonus, Career Stats
+  el.rebetBtn.addEventListener("click", () => {
+    if (state.phase !== "BETTING" || state.lastBet <= 0) return;
+    SoundFX.chip();
+    haptic(15);
+    state.pendingBet = Math.min(state.chips, state.lastBet);
+    render();
+  });
+
+  el.menuBonusBtn.addEventListener("click", () => {
+    const canClaim = Date.now() - state.lastBonusAt >= 12 * 3600 * 1000;
+    if (!canClaim) return;
+    SoundFX.win();
+    haptic(30);
+    state.chips += 300;
+    state.lastBonusAt = Date.now();
+    if (state.chips > state.stats.peakChips) state.stats.peakChips = state.chips;
+    saveProgress();
+    el.menuChips.textContent = `${state.chips.toLocaleString()} CHIPS`;
+    syncBonusUI();
+  });
+
+  function renderStatsModal() {
+    const s = state.stats;
+    const rate = s.played > 0 ? Math.round((s.wins / s.played) * 100) : 0;
+    el.stPlayed.textContent = s.played;
+    el.stWinrate.textContent = `${rate}%`;
+    el.stBestStreak.textContent = s.bestStreak;
+    el.stPeakChips.textContent = s.peakChips.toLocaleString();
+    el.st27s.textContent = s.exact27s;
+    el.stTotalWon.textContent = `+${s.totalWon.toLocaleString()}`;
+  }
+
+  el.menuStatsBtn.addEventListener("click", () => {
+    SoundFX.chip();
+    renderStatsModal();
+    el.statsModal.classList.remove("hidden");
+  });
+  el.closeStatsBtn.addEventListener("click", () => el.statsModal.classList.add("hidden"));
+
+  [el.shopModal, el.settingsModal, el.rulesModal, el.statsModal].forEach((m) => {
     m.addEventListener("click", (e) => {
       if (e.target === m) m.classList.add("hidden");
     });
   });
 
+  // QoL: Desktop Keyboard Shortcuts
+  document.addEventListener("keydown", (e) => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    const k = e.key.toLowerCase();
+
+    if (k === "escape") {
+      [el.shopModal, el.settingsModal, el.rulesModal, el.statsModal, el.onlineModal].forEach((m) =>
+        m.classList.add("hidden")
+      );
+      return;
+    }
+
+    if (el.gameScreen.classList.contains("hidden")) return;
+
+    if (!el.victoryOverlay.classList.contains("hidden")) {
+      if (k === "enter" || k === " ") {
+        e.preventDefault();
+        resetToBetting();
+      }
+      return;
+    }
+
+    if (state.phase === "BETTING") {
+      if (k === "enter" || k === " ") {
+        e.preventDefault();
+        startRound();
+      } else if (k === "r") {
+        el.rebetBtn.click();
+      }
+      return;
+    }
+
+    if (isMyTurn()) {
+      if (k === "h" || k === " ") {
+        e.preventDefault();
+        playerHit();
+      } else if (k === "s" || k === "enter") {
+        e.preventDefault();
+        playerStand();
+      } else if (k === "d") {
+        playerDouble();
+      } else if (k === "1" || k === "2") {
+        const idx = Number(k) - 1;
+        const btns = el.gambitSlots.querySelectorAll("button");
+        if (btns[idx] && !btns[idx].disabled) btns[idx].click();
+      }
+    }
+  });
+
   applyCosmetics();
   syncSettingsUI();
+  syncBonusUI();
   if (state.chips <= 0) state.chips = 1000;
   state.pendingBet = Math.min(100, state.chips);
 })();
