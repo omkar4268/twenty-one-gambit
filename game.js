@@ -662,7 +662,13 @@
   // ===== CONFETTI & VICTORY OVERLAY =====
   function spawnConfetti() {
     el.confettiLayer.innerHTML = "";
-    const colors = ["#10b981", "#f59e0b", "#3b82f6", "#ec4899", "#fde047"];
+    const palettes = {
+      "theme-emerald": ["#d4af37", "#10b981", "#fef3c7", "#b91c1c", "#fde047"],
+      "theme-royal": ["#d4af37", "#3b82f6", "#dbeafe", "#fef3c7", "#60a5fa"],
+      "theme-sunset": ["#d4af37", "#dc2626", "#fb923c", "#fef3c7", "#fde047"],
+      "theme-midnight": ["#22d3ee", "#d4af37", "#a855f7", "#fef3c7", "#34d399"]
+    };
+    const colors = palettes[state.equippedTheme] || palettes["theme-emerald"];
     for (let i = 0; i < 45; i++) {
       const piece = document.createElement("div");
       piece.className = "confetti-piece";
