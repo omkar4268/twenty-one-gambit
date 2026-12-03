@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>21: OVERRIDE — Tactical Card Lounge</title>
+  <title>27: OVERRIDE — Tactical Card Lounge</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="theme-emerald card-classic">
+<body class="theme-emerald card-classic ring-gold">
   <div class="bg-pattern"></div>
 
-  <!-- ===== 1. INTRO SPLASH SCREEN (2 + 1 -> 21) ===== -->
+  <!-- ===== 1. INTRO SPLASH SCREEN (2 + 7 -> 27) ===== -->
   <section class="intro-screen" id="intro-screen">
     <div class="intro-stage">
       <div class="intro-digits">
         <span class="digit-2">2</span>
-        <span class="digit-1">1</span>
+        <span class="digit-1">7</span>
       </div>
       <div class="intro-ring"></div>
       <div class="intro-sub">OVERRIDE</div>
-      <p class="intro-tagline">TACTICAL NUMBER DUEL</p>
+      <p class="intro-tagline">TACTICAL CARD DUEL</p>
     </div>
     <span class="skip-hint">Tap anywhere to skip</span>
   </section>
@@ -41,9 +41,9 @@
       </div>
 
       <div class="menu-hero">
-        <div class="hero-logo">21</div>
-        <h1>21: OVERRIDE</h1>
-        <p>Outsmart the deck. Hit 21. Stack your chips.</p>
+        <div class="hero-logo">27</div>
+        <h1>27: OVERRIDE</h1>
+        <p>Draw real cards. Hit 27. Stack your chips.</p>
       </div>
 
       <div class="menu-buttons">
@@ -69,7 +69,7 @@
           <span class="m-icon">🛍️</span>
           <div class="m-text">
             <strong>LOUNGE SHOP</strong>
-            <span>Spend chips on bright tables &amp; card skins</span>
+            <span>Spend chips on tables, card &amp; ring skins</span>
           </div>
           <span class="m-arrow">→</span>
         </button>
@@ -126,7 +126,7 @@
           </div>
           <div class="score-badge" id="dealer-score-badge">
             <span id="dealer-score">?</span>
-            <span class="score-cap">/ 21</span>
+            <span class="score-cap">/ 27</span>
           </div>
         </div>
 
@@ -137,15 +137,15 @@
         <div class="cards-row" id="dealer-cards"></div>
       </section>
 
-      <!-- Center Table Strip: Pot & Remaining 1-11 Deck -->
+      <!-- Center Table Strip: Pot & Deck Status -->
       <section class="table-center">
         <div class="pot-banner">
           <span class="pot-label">TABLE POT</span>
           <span class="pot-value" id="pot-display">0 CHIPS</span>
         </div>
-        <div class="pool-tracker">
-          <span class="pool-label">NUMBERS LEFT IN DECK (1–11):</span>
-          <div class="pool-pills" id="pool-pills"></div>
+        <div class="deck-status-row">
+          <span class="pool-label">52-CARD DECK: <strong id="deck-count-label">52 LEFT</strong></span>
+          <span class="deck-hint">J / Q / K = 10 &bull; Ace = 1 or 11</span>
         </div>
       </section>
 
@@ -154,9 +154,9 @@
         <div class="player-table-row">
           <div class="cards-row" id="player-cards"></div>
 
-          <!-- 2D Animated Chip Betting Spot on Your Side of the Table -->
+          <!-- 2D Animated Chip Betting Spot with Ring Skins -->
           <div class="table-bet-spot" id="table-bet-spot">
-            <div class="bet-circle-ring">
+            <div class="bet-circle-ring" id="bet-circle-ring">
               <div class="chip-stack-area" id="chip-stack-area"></div>
             </div>
             <div class="bet-spot-label" id="bet-spot-label">BET: 100 CHIPS</div>
@@ -170,7 +170,7 @@
           </div>
           <div class="score-badge player-badge" id="player-score-badge">
             <span id="player-score">0</span>
-            <span class="score-cap">/ 21</span>
+            <span class="score-cap">/ 27</span>
           </div>
         </div>
 
@@ -188,7 +188,6 @@
 
     <!-- Action Controls -->
     <footer class="controls-bar">
-      <!-- Betting Controls (Sleek bright chips, no black box!) -->
       <div class="betting-controls" id="betting-controls">
         <div class="bet-chips">
           <button class="chip-btn chip-red" data-bet="50">+50</button>
@@ -197,14 +196,13 @@
           <button class="chip-btn all-in" data-bet="all">ALL IN</button>
           <button class="chip-btn clear" id="clear-bet-btn">CLEAR</button>
         </div>
-        <button class="action-btn primary deal-btn" id="deal-btn">DEAL NUMBERS</button>
+        <button class="action-btn primary deal-btn" id="deal-btn">DEAL CARDS</button>
       </div>
 
-      <!-- Playing Controls -->
       <div class="play-controls hidden" id="play-controls">
         <button class="action-btn primary" id="hit-btn">
           <span class="btn-main">HIT</span>
-          <span class="btn-sub">Draw Number</span>
+          <span class="btn-sub">Draw Card</span>
         </button>
         <button class="action-btn secondary" id="stand-btn">
           <span class="btn-main">STAND</span>
@@ -216,7 +214,6 @@
         </button>
       </div>
 
-      <!-- Round Over Fallback Bar -->
       <div class="round-over-controls hidden" id="round-over-controls">
         <button class="action-btn primary" id="next-round-btn">PLAY AGAIN?</button>
       </div>
@@ -229,7 +226,7 @@
     <div class="victory-card" id="victory-card">
       <div class="victory-shout" id="victory-shout">BOOYAH!!</div>
       <div class="victory-sub" id="victory-sub">YOU WON +200 CHIPS!</div>
-      <div class="victory-scores" id="victory-scores">21 vs 18</div>
+      <div class="victory-scores" id="victory-scores">27 vs 22</div>
       <button class="action-btn primary play-again-btn" id="overlay-play-again-btn">
         <span class="btn-main">PLAY AGAIN?</span>
       </button>
@@ -241,7 +238,7 @@
     <div class="modal-card pass-card">
       <div class="pass-icon">📱</div>
       <h2 id="pass-title">PASS DEVICE TO PLAYER 2</h2>
-      <p id="pass-desc">Player 1 has locked their hand. Don't peek at their hidden number!</p>
+      <p id="pass-desc">Player 1 has locked their hand. Don't peek at their hidden card!</p>
       <button class="action-btn primary" id="pass-ready-btn" style="width:100%; margin-top:14px;">
         <span class="btn-main">I'M READY — START TURN</span>
       </button>
@@ -257,11 +254,13 @@
         <button class="icon-btn" id="close-shop-btn">✕</button>
       </div>
       <div class="modal-body">
-        <p class="shop-subtitle">Spend your chips to customize your table &amp; cards!</p>
+        <p class="shop-subtitle">Spend your chips to customize your table, cards &amp; betting ring!</p>
         <h3 class="shop-sec-title">Table Felt Themes</h3>
         <div class="shop-grid" id="shop-themes-grid"></div>
-        <h3 class="shop-sec-title" style="margin-top:12px;">Card Tile Skins</h3>
+        <h3 class="shop-sec-title" style="margin-top:12px;">Card Deck Skins</h3>
         <div class="shop-grid" id="shop-cards-grid"></div>
+        <h3 class="shop-sec-title" style="margin-top:12px;">Betting Ring Skins</h3>
+        <div class="shop-grid" id="shop-rings-grid"></div>
       </div>
     </div>
   </div>
@@ -303,21 +302,21 @@
   <div class="modal-backdrop hidden" id="rules-modal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>📖 HOW TO PLAY — 21: OVERRIDE</h2>
+        <h2>📖 HOW TO PLAY — 27: OVERRIDE</h2>
         <button class="icon-btn" id="close-rules-btn">✕</button>
       </div>
       <div class="modal-body">
         <ul class="rules-list">
-          <li><strong>The Goal:</strong> Get your total as close to <strong>21</strong> as possible without going over.</li>
-          <li><strong>Unique Deck (1–11):</strong> Each round uses numbers <strong>1 through 11</strong> (only one of each!). Watch the <em>Numbers Left</em> bar to count cards and predict the hidden number.</li>
-          <li><strong>Win / Lose:</strong>
+          <li><strong>The Goal:</strong> Get your hand total as close to <strong>27</strong> as possible without going over.</li>
+          <li><strong>Real 52-Card Deck:</strong>
             <ul>
-              <li>Go <strong>over 21</strong> = Instant <strong>BUST (Lose)</strong>.</li>
-              <li>Finish <strong>lower than opponent</strong> (when they are ≤ 21) = <strong>Lose</strong>.</li>
-              <li>Beat opponent or hit <strong>21</strong> = <strong>Win the Chips!</strong></li>
+              <li><strong>2–10:</strong> Face value (2 to 10).</li>
+              <li><strong>Jack (J), Queen (Q), King (K):</strong> Worth <strong>10</strong> each.</li>
+              <li><strong>Ace (A):</strong> Automatically counts as <strong>11</strong>, or drops to <strong>1</strong> if 11 would bust you over 27!</li>
             </ul>
           </li>
-          <li><strong>2P Multiplayer:</strong> Player 1 plays first, then passes the phone to Player 2 with a privacy screen hiding Player 1's first card!</li>
+          <li><strong>Win / Lose:</strong> Over <strong>27</strong> = Instant <strong>BUST (Lose)</strong>. Lower than opponent (when ≤ 27) = <strong>Lose</strong>. Beat opponent or hit <strong>27</strong> = <strong>Win Chips!</strong></li>
+          <li><strong>Tactical Cards:</strong> Use <em>PEEK</em>, <em>NUDGE -2</em>, <em>BOOST +1</em>, or <em>SWAP</em> to outsmart the table.</li>
         </ul>
       </div>
     </div>
