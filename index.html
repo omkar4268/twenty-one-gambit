@@ -3,49 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>21: OVERRIDE — Tactical Blackjack</title>
+  <title>21: OVERRIDE — Tactical Card Lounge</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <div class="bg-grid"></div>
-  <div class="vignette"></div>
+<body class="theme-emerald card-classic">
+  <div class="bg-pattern"></div>
 
-  <div class="app-shell">
-    <!-- Top HUD -->
+  <!-- ===== 1. INTRO SPLASH SCREEN (2 + 1 -> 21) ===== -->
+  <section class="intro-screen" id="intro-screen">
+    <div class="intro-stage">
+      <div class="intro-digits">
+        <span class="digit-2">2</span>
+        <span class="digit-1">1</span>
+      </div>
+      <div class="intro-ring"></div>
+      <div class="intro-sub">OVERRIDE</div>
+      <p class="intro-tagline">TACTICAL NUMBER DUEL</p>
+    </div>
+    <span class="skip-hint">Tap anywhere to skip</span>
+  </section>
+
+  <!-- ===== 2. MAIN ENTERING MENU ===== -->
+  <section class="menu-screen hidden" id="menu-screen">
+    <div class="menu-card">
+      <div class="menu-top-bar">
+        <div class="menu-chip-pill">
+          <span>🪙</span>
+          <strong id="menu-chips">$1,000</strong>
+        </div>
+        <div class="menu-streak-pill">
+          <span>🔥</span>
+          <strong id="menu-streak">0 Streak</strong>
+        </div>
+      </div>
+
+      <div class="menu-hero">
+        <div class="hero-logo">21</div>
+        <h1>21: OVERRIDE</h1>
+        <p>Outsmart the deck. Hit 21. Never bust.</p>
+      </div>
+
+      <div class="menu-buttons">
+        <button class="menu-btn play-btn" id="menu-play-btn">
+          <span class="m-icon">▶</span>
+          <div class="m-text">
+            <strong>PLAY SOLO</strong>
+            <span>Duel the House Dealer &amp; win chips</span>
+          </div>
+          <span class="m-arrow">→</span>
+        </button>
+
+        <button class="menu-btn multi-btn" id="menu-multi-btn">
+          <span class="m-icon">👥</span>
+          <div class="m-text">
+            <strong>MULTIPLAYER (2P)</strong>
+            <span>Pass &amp; Play 1v1 on the same device</span>
+          </div>
+          <span class="m-arrow">→</span>
+        </button>
+
+        <button class="menu-btn shop-btn" id="menu-shop-btn">
+          <span class="m-icon">🛍️</span>
+          <div class="m-text">
+            <strong>LOUNGE SHOP</strong>
+            <span>Unlock bright tables &amp; gold card skins</span>
+          </div>
+          <span class="m-arrow">→</span>
+        </button>
+
+        <div class="menu-row-2">
+          <button class="menu-btn small-btn" id="menu-settings-btn">
+            <span>⚙️</span>
+            <strong>SETTINGS</strong>
+          </button>
+          <button class="menu-btn small-btn" id="menu-rules-btn">
+            <span>📖</span>
+            <strong>HOW TO PLAY</strong>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3. GAMEPLAY SHELL ===== -->
+  <div class="app-shell hidden" id="game-screen">
     <header class="hud">
       <div class="brand">
-        <span class="brand-badge">21</span>
-        <div>
-          <h1>OVERRIDE</h1>
-          <span class="subtitle">Tactical Number Duel</span>
+        <button class="icon-btn back-btn" id="back-menu-btn" title="Back to Menu">←</button>
+        <div class="brand-text">
+          <h1 id="game-mode-title">SOLO DUEL</h1>
+          <span class="subtitle" id="game-mode-sub">Vs. House Dealer</span>
         </div>
       </div>
 
       <div class="hud-stats">
-        <div class="stat-pill" title="Your Bankroll">
-          <span class="stat-label">CHIPS</span>
+        <div class="stat-pill" id="p1-chips-pill">
+          <span class="stat-label" id="p1-chips-label">CHIPS</span>
           <span class="stat-value gold" id="chips-display">$1,000</span>
         </div>
-        <div class="stat-pill" title="Win Streak">
-          <span class="stat-label">STREAK</span>
-          <span class="stat-value cyan" id="streak-display">0</span>
+        <div class="stat-pill" id="streak-pill">
+          <span class="stat-label" id="right-stat-label">STREAK</span>
+          <span class="stat-value teal" id="streak-display">0</span>
         </div>
         <button class="icon-btn" id="sound-btn" aria-label="Toggle Sound" title="Toggle Sound">🔊</button>
         <button class="icon-btn" id="rules-btn" aria-label="How to Play" title="How to Play">?</button>
       </div>
     </header>
 
-    <!-- Main Table -->
     <main class="table-felt" id="table-felt">
-      <!-- Dealer Zone -->
+      <!-- Opponent / Dealer / Player 2 Zone -->
       <section class="zone dealer-zone">
         <div class="zone-header">
           <div class="entity-tag">
             <span class="dot dealer-dot"></span>
-            <span>THE DEALER</span>
+            <span id="opponent-name">THE DEALER</span>
           </div>
           <div class="score-badge" id="dealer-score-badge">
             <span id="dealer-score">?</span>
@@ -54,37 +128,32 @@
         </div>
 
         <div class="dealer-dialogue" id="dealer-dialogue">
-          "Place your bet. Let's see how close to 21 you dare to go."
+          "Place your bet! Let's see how close to 21 you can get."
         </div>
 
-        <div class="cards-row" id="dealer-cards">
-          <!-- Dealer number tiles rendered here -->
-        </div>
+        <div class="cards-row" id="dealer-cards"></div>
       </section>
 
-      <!-- Center Table Strip: Remaining Pool & Pot -->
+      <!-- Center Pot & Remaining 1-11 Deck -->
       <section class="table-center">
         <div class="pot-banner">
           <span class="pot-label">CURRENT POT</span>
           <span class="pot-value" id="pot-display">$0</span>
         </div>
-
-        <div class="pool-tracker" title="Numbers 1–11 still left in this round's deck">
-          <span class="pool-label">NUMBERS LEFT IN DECK:</span>
+        <div class="pool-tracker">
+          <span class="pool-label">NUMBERS LEFT IN DECK (1–11):</span>
           <div class="pool-pills" id="pool-pills"></div>
         </div>
       </section>
 
-      <!-- Player Zone -->
+      <!-- Active Player Zone -->
       <section class="zone player-zone">
-        <div class="cards-row" id="player-cards">
-          <!-- Player number tiles rendered here -->
-        </div>
+        <div class="cards-row" id="player-cards"></div>
 
         <div class="zone-header">
           <div class="entity-tag">
             <span class="dot player-dot"></span>
-            <span>YOU</span>
+            <span id="player-name">YOU</span>
           </div>
           <div class="score-badge player-badge" id="player-score-badge">
             <span id="player-score">0</span>
@@ -92,24 +161,21 @@
           </div>
         </div>
 
-        <!-- Progress bar toward 21 -->
         <div class="meter-track">
           <div class="meter-fill" id="player-meter"></div>
         </div>
       </section>
 
-      <!-- Tactical Gambit Cards (Power-ups) -->
+      <!-- Tactical Gambit Cards -->
       <section class="gambit-bar" id="gambit-bar">
-        <span class="gambit-title">TACTICAL CARDS</span>
-        <div class="gambit-slots" id="gambit-slots">
-          <!-- Power-up buttons rendered here -->
-        </div>
+        <span class="gambit-title">✨ TACTICAL CARDS</span>
+        <div class="gambit-slots" id="gambit-slots"></div>
       </section>
     </main>
 
     <!-- Action Controls -->
     <footer class="controls-bar">
-      <!-- Betting Controls (Shown before round starts) -->
+      <!-- Betting Controls -->
       <div class="betting-controls" id="betting-controls">
         <div class="bet-chips">
           <button class="chip-btn" data-bet="50">+$50</button>
@@ -127,7 +193,7 @@
         </div>
       </div>
 
-      <!-- Playing Controls (Shown during round) -->
+      <!-- Playing Controls -->
       <div class="play-controls hidden" id="play-controls">
         <button class="action-btn primary" id="hit-btn">
           <span class="btn-main">HIT</span>
@@ -135,7 +201,7 @@
         </button>
         <button class="action-btn secondary" id="stand-btn">
           <span class="btn-main">STAND</span>
-          <span class="btn-sub">Lock & End Turn</span>
+          <span class="btn-sub">Lock &amp; End Turn</span>
         </button>
         <button class="action-btn accent" id="double-btn">
           <span class="btn-main">2× DOUBLE</span>
@@ -151,25 +217,88 @@
     </footer>
   </div>
 
-  <!-- Rules Modal -->
+  <!-- ===== 4. PASS & PLAY PRIVACY CURTAIN (2P MODE) ===== -->
+  <div class="modal-backdrop hidden" id="pass-modal">
+    <div class="modal-card pass-card">
+      <div class="pass-icon">📱</div>
+      <h2 id="pass-title">PASS DEVICE TO PLAYER 2</h2>
+      <p id="pass-desc">Player 1 has locked their hand. Don't peek at their hidden number!</p>
+      <button class="action-btn primary" id="pass-ready-btn" style="width:100%; margin-top:14px;">
+        <span class="btn-main">I'M READY — START TURN</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== 5. LOUNGE SHOP MODAL ===== -->
+  <div class="modal-backdrop hidden" id="shop-modal">
+    <div class="modal-card shop-card">
+      <div class="modal-head">
+        <h2>🛍️ LOUNGE SHOP</h2>
+        <div class="shop-balance">🪙 <span id="shop-chips-val">$1,000</span></div>
+        <button class="icon-btn" id="close-shop-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="shop-subtitle">Spend your winnings to customize your table &amp; cards!</p>
+        <h3 class="shop-sec-title">Table Felt Themes</h3>
+        <div class="shop-grid" id="shop-themes-grid"></div>
+        <h3 class="shop-sec-title" style="margin-top:12px;">Card Tile Skins</h3>
+        <div class="shop-grid" id="shop-cards-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 6. SETTINGS MODAL ===== -->
+  <div class="modal-backdrop hidden" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>⚙️ SETTINGS</h2>
+        <button class="icon-btn" id="close-settings-btn">✕</button>
+      </div>
+      <div class="modal-body settings-list">
+        <div class="setting-row">
+          <div>
+            <strong>Sound Effects</strong>
+            <span>Crisp card flips &amp; win chimes</span>
+          </div>
+          <button class="toggle-btn" id="setting-sound-toggle">ON</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <strong>Fast Animations</strong>
+            <span>Snappier dealer turns</span>
+          </div>
+          <button class="toggle-btn" id="setting-fast-toggle">OFF</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <strong>Reset Chips &amp; Progress</strong>
+            <span>Start fresh with $1,000 chips</span>
+          </div>
+          <button class="danger-btn" id="reset-save-btn">RESET</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 7. RULES MODAL ===== -->
   <div class="modal-backdrop hidden" id="rules-modal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>HOW TO PLAY — 21: OVERRIDE</h2>
+        <h2>📖 HOW TO PLAY — 21: OVERRIDE</h2>
         <button class="icon-btn" id="close-rules-btn">✕</button>
       </div>
       <div class="modal-body">
-        <ul>
+        <ul class="rules-list">
           <li><strong>The Goal:</strong> Get your total as close to <strong>21</strong> as possible without going over.</li>
-          <li><strong>Unique Number Deck (1–11):</strong> Each round uses numbers <strong>1 through 11</strong> (only one of each!). Watch the <em>Numbers Left</em> bar to count cards and predict the Dealer's hidden number!</li>
+          <li><strong>Unique Deck (1–11):</strong> Each round uses numbers <strong>1 through 11</strong> (only one of each!). Watch the <em>Numbers Left</em> bar to count cards and predict the hidden number.</li>
           <li><strong>Win / Lose:</strong>
             <ul>
               <li>Go <strong>over 21</strong> = Instant <strong>BUST (Lose)</strong>.</li>
-              <li>Stop <strong>below the Dealer</strong> (when Dealer ≤ 21) = <strong>Lose</strong>.</li>
-              <li>Hit exact <strong>21</strong> or beat the Dealer = <strong>Win 2× Pot</strong>!</li>
+              <li>Finish <strong>lower than opponent</strong> (when they are ≤ 21) = <strong>Lose</strong>.</li>
+              <li>Beat opponent or hit <strong>21</strong> = <strong>Win the Pot!</strong></li>
             </ul>
           </li>
-          <li><strong>Tactical Cards:</strong> Every round you get special abilities like <em>PEEK</em> (reveal Dealer's hidden number), <em>NUDGE -2</em> (save yourself from busting), or <em>SWAP</em> (trade your last number with the Dealer's!).</li>
+          <li><strong>2P Multiplayer:</strong> Player 1 plays first, then passes the phone to Player 2 with a privacy screen hiding Player 1's first card!</li>
         </ul>
       </div>
     </div>
