@@ -513,16 +513,47 @@ body {
   color: #0f172a;
   border: 2px solid #e2e8f0;
   border-bottom: 5px solid #cbd5e1;
-  font-size: 1.7rem;
+  font-size: 1.55rem;
+  flex-direction: column;
+  padding: 4px;
 }
 
-.card-front::before {
-  content: attr(data-val);
+.card-front.suit-red {
+  color: #dc2626;
+}
+
+.card-front.suit-black {
+  color: #0f172a;
+}
+
+.card-corner-tl {
   position: absolute;
   top: 4px;
-  left: 7px;
-  font-size: 0.65rem;
-  color: #64748b;
+  left: 6px;
+  font-size: 0.72rem;
+  line-height: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 800;
+}
+
+.card-corner-br {
+  position: absolute;
+  bottom: 4px;
+  right: 6px;
+  font-size: 0.72rem;
+  line-height: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 800;
+  transform: rotate(180deg);
+}
+
+.card-center-suit {
+  font-size: 1.55rem;
+  line-height: 1;
 }
 
 /* Card Skins */
@@ -530,14 +561,12 @@ body.card-gold .card-front {
   background: linear-gradient(145deg, #fef3c7 0%, #fcd34d 100%);
   border-color: #f59e0b;
   border-bottom-color: #b45309;
-  color: #78350f;
 }
 
 body.card-holo .card-front {
   background: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 50%, #fce7f3 100%);
   border-color: #c084fc;
   border-bottom-color: #9333ea;
-  color: #3b0764;
 }
 
 .card-3d.peeked .card-front {
@@ -550,7 +579,7 @@ body.card-holo .card-front {
   border-color: #10b981 !important;
   border-bottom-color: #047857 !important;
   color: #065f46 !important;
-  font-size: 1.3rem;
+  font-size: 1.25rem;
 }
 
 @keyframes dealSlideIn {
@@ -578,13 +607,38 @@ body.card-holo .card-front {
   width: 92px;
   height: 92px;
   border-radius: 50%;
-  border: 2.5px dashed rgba(253, 224, 71, 0.7);
-  background: rgba(255, 255, 255, 0.1);
+  border: 3px dashed rgba(253, 224, 71, 0.85);
+  background: rgba(255, 255, 255, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.16);
+  transition: all 0.25s ease;
+}
+
+/* Unlockable Betting Ring Skins */
+body.ring-emerald .bet-circle-ring {
+  border: 3px solid #34d399;
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.65), inset 0 0 14px rgba(52, 211, 153, 0.35);
+}
+
+body.ring-diamond .bet-circle-ring {
+  border: 3px solid #bae6fd;
+  background: rgba(186, 230, 253, 0.18);
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.8), inset 0 0 18px rgba(255, 255, 255, 0.45);
+}
+
+body.ring-flame .bet-circle-ring {
+  border: 3px solid #fb923c;
+  background: rgba(239, 68, 68, 0.16);
+  box-shadow: 0 0 24px rgba(249, 115, 22, 0.9), inset 0 0 16px rgba(239, 68, 68, 0.45);
+  animation: flamePulse 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes flamePulse {
+  from { box-shadow: 0 0 16px rgba(249, 115, 22, 0.7), inset 0 0 12px rgba(239, 68, 68, 0.3); }
+  to { box-shadow: 0 0 28px rgba(251, 191, 36, 0.95), inset 0 0 18px rgba(239, 68, 68, 0.55); }
 }
 
 .chip-stack-area {
@@ -649,24 +703,15 @@ body.card-holo .card-front {
 .pot-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.9px; color: var(--felt-muted); }
 .pot-value { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 800; color: #fde68a; }
 
-.pool-tracker { display: flex; flex-direction: column; gap: 5px; }
-.pool-label { font-size: 0.62rem; color: var(--felt-muted); font-weight: 800; letter-spacing: 0.7px; }
-.pool-pills { display: flex; flex-wrap: wrap; gap: 5px; }
-
-.pool-num {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.75rem;
-  font-weight: 800;
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  display: grid;
-  place-items: center;
-  background: rgba(255, 255, 255, 0.94);
-  color: #0f172a;
+.deck-status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
-
-.pool-num.used { opacity: 0.25; background: rgba(0, 0, 0, 0.2); color: #ffffff; text-decoration: line-through; }
+.pool-label { font-size: 0.68rem; color: var(--felt-muted); font-weight: 800; letter-spacing: 0.6px; }
+.deck-hint { font-size: 0.68rem; color: #fde68a; font-weight: 700; }
 
 /* 21 Meter */
 .meter-track { height: 8px; background: rgba(0, 0, 0, 0.2); border-radius: 999px; overflow: hidden; }
