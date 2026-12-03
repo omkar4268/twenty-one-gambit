@@ -31,8 +31,8 @@
     <div class="menu-card">
       <div class="menu-top-bar">
         <div class="menu-chip-pill">
-          <span>🪙</span>
-          <strong id="menu-chips">$1,000</strong>
+          <span class="mini-chip"></span>
+          <strong id="menu-chips">1,000 CHIPS</strong>
         </div>
         <div class="menu-streak-pill">
           <span>🔥</span>
@@ -43,7 +43,7 @@
       <div class="menu-hero">
         <div class="hero-logo">21</div>
         <h1>21: OVERRIDE</h1>
-        <p>Outsmart the deck. Hit 21. Never bust.</p>
+        <p>Outsmart the deck. Hit 21. Stack your chips.</p>
       </div>
 
       <div class="menu-buttons">
@@ -69,7 +69,7 @@
           <span class="m-icon">🛍️</span>
           <div class="m-text">
             <strong>LOUNGE SHOP</strong>
-            <span>Unlock bright tables &amp; gold card skins</span>
+            <span>Spend chips on bright tables &amp; card skins</span>
           </div>
           <span class="m-arrow">→</span>
         </button>
@@ -101,8 +101,8 @@
 
       <div class="hud-stats">
         <div class="stat-pill" id="p1-chips-pill">
-          <span class="stat-label" id="p1-chips-label">CHIPS</span>
-          <span class="stat-value gold" id="chips-display">$1,000</span>
+          <span class="stat-label" id="p1-chips-label">YOUR CHIPS</span>
+          <span class="stat-value gold" id="chips-display">1,000</span>
         </div>
         <div class="stat-pill" id="streak-pill">
           <span class="stat-label" id="right-stat-label">STREAK</span>
@@ -113,7 +113,10 @@
       </div>
     </header>
 
+    <!-- SLEEK 2D ANIMATED TABLE -->
     <main class="table-felt" id="table-felt">
+      <div class="table-rail"></div>
+
       <!-- Opponent / Dealer / Player 2 Zone -->
       <section class="zone dealer-zone">
         <div class="zone-header">
@@ -128,17 +131,17 @@
         </div>
 
         <div class="dealer-dialogue" id="dealer-dialogue">
-          "Place your bet! Let's see how close to 21 you can get."
+          "Tap chips below to place your bet on the table!"
         </div>
 
         <div class="cards-row" id="dealer-cards"></div>
       </section>
 
-      <!-- Center Pot & Remaining 1-11 Deck -->
+      <!-- Center Table Strip: Pot & Remaining 1-11 Deck -->
       <section class="table-center">
         <div class="pot-banner">
-          <span class="pot-label">CURRENT POT</span>
-          <span class="pot-value" id="pot-display">$0</span>
+          <span class="pot-label">TABLE POT</span>
+          <span class="pot-value" id="pot-display">0 CHIPS</span>
         </div>
         <div class="pool-tracker">
           <span class="pool-label">NUMBERS LEFT IN DECK (1–11):</span>
@@ -146,9 +149,19 @@
         </div>
       </section>
 
-      <!-- Active Player Zone -->
+      <!-- Player Side of Table (Cards + Animated 2D Chip Betting Spot) -->
       <section class="zone player-zone">
-        <div class="cards-row" id="player-cards"></div>
+        <div class="player-table-row">
+          <div class="cards-row" id="player-cards"></div>
+
+          <!-- 2D Animated Chip Betting Spot on Your Side of the Table -->
+          <div class="table-bet-spot" id="table-bet-spot">
+            <div class="bet-circle-ring">
+              <div class="chip-stack-area" id="chip-stack-area"></div>
+            </div>
+            <div class="bet-spot-label" id="bet-spot-label">BET: 100 CHIPS</div>
+          </div>
+        </div>
 
         <div class="zone-header">
           <div class="entity-tag">
@@ -175,22 +188,16 @@
 
     <!-- Action Controls -->
     <footer class="controls-bar">
-      <!-- Betting Controls -->
+      <!-- Betting Controls (Sleek bright chips, no black box!) -->
       <div class="betting-controls" id="betting-controls">
         <div class="bet-chips">
-          <button class="chip-btn" data-bet="50">+$50</button>
-          <button class="chip-btn" data-bet="100">+$100</button>
-          <button class="chip-btn" data-bet="250">+$250</button>
+          <button class="chip-btn chip-red" data-bet="50">+50</button>
+          <button class="chip-btn chip-blue" data-bet="100">+100</button>
+          <button class="chip-btn chip-purple" data-bet="250">+250</button>
           <button class="chip-btn all-in" data-bet="all">ALL IN</button>
           <button class="chip-btn clear" id="clear-bet-btn">CLEAR</button>
         </div>
-        <div class="deal-row">
-          <div class="current-bet-box">
-            <span>BET:</span>
-            <strong id="pending-bet-display">$100</strong>
-          </div>
-          <button class="action-btn primary deal-btn" id="deal-btn">DEAL NUMBERS</button>
-        </div>
+        <button class="action-btn primary deal-btn" id="deal-btn">DEAL NUMBERS</button>
       </div>
 
       <!-- Playing Controls -->
@@ -205,16 +212,28 @@
         </button>
         <button class="action-btn accent" id="double-btn">
           <span class="btn-main">2× DOUBLE</span>
-          <span class="btn-sub">2x Bet + 1 Draw</span>
+          <span class="btn-sub">2x Chips + 1 Draw</span>
         </button>
       </div>
 
-      <!-- Round Over Controls -->
+      <!-- Round Over Fallback Bar -->
       <div class="round-over-controls hidden" id="round-over-controls">
-        <div class="result-banner" id="result-banner">YOU WIN +$200</div>
-        <button class="action-btn primary" id="next-round-btn">NEXT ROUND</button>
+        <button class="action-btn primary" id="next-round-btn">PLAY AGAIN?</button>
       </div>
     </footer>
+  </div>
+
+  <!-- ===== BANGER VICTORY / ROUND RESULT OVERLAY ===== -->
+  <div class="victory-overlay hidden" id="victory-overlay">
+    <div class="confetti-layer" id="confetti-layer"></div>
+    <div class="victory-card" id="victory-card">
+      <div class="victory-shout" id="victory-shout">BOOYAH!!</div>
+      <div class="victory-sub" id="victory-sub">YOU WON +200 CHIPS!</div>
+      <div class="victory-scores" id="victory-scores">21 vs 18</div>
+      <button class="action-btn primary play-again-btn" id="overlay-play-again-btn">
+        <span class="btn-main">PLAY AGAIN?</span>
+      </button>
+    </div>
   </div>
 
   <!-- ===== 4. PASS & PLAY PRIVACY CURTAIN (2P MODE) ===== -->
@@ -234,11 +253,11 @@
     <div class="modal-card shop-card">
       <div class="modal-head">
         <h2>🛍️ LOUNGE SHOP</h2>
-        <div class="shop-balance">🪙 <span id="shop-chips-val">$1,000</span></div>
+        <div class="shop-balance"><span class="mini-chip"></span> <span id="shop-chips-val">1,000 CHIPS</span></div>
         <button class="icon-btn" id="close-shop-btn">✕</button>
       </div>
       <div class="modal-body">
-        <p class="shop-subtitle">Spend your winnings to customize your table &amp; cards!</p>
+        <p class="shop-subtitle">Spend your chips to customize your table &amp; cards!</p>
         <h3 class="shop-sec-title">Table Felt Themes</h3>
         <div class="shop-grid" id="shop-themes-grid"></div>
         <h3 class="shop-sec-title" style="margin-top:12px;">Card Tile Skins</h3>
@@ -272,7 +291,7 @@
         <div class="setting-row">
           <div>
             <strong>Reset Chips &amp; Progress</strong>
-            <span>Start fresh with $1,000 chips</span>
+            <span>Start fresh with 1,000 chips</span>
           </div>
           <button class="danger-btn" id="reset-save-btn">RESET</button>
         </div>
@@ -295,7 +314,7 @@
             <ul>
               <li>Go <strong>over 21</strong> = Instant <strong>BUST (Lose)</strong>.</li>
               <li>Finish <strong>lower than opponent</strong> (when they are ≤ 21) = <strong>Lose</strong>.</li>
-              <li>Beat opponent or hit <strong>21</strong> = <strong>Win the Pot!</strong></li>
+              <li>Beat opponent or hit <strong>21</strong> = <strong>Win the Chips!</strong></li>
             </ul>
           </li>
           <li><strong>2P Multiplayer:</strong> Player 1 plays first, then passes the phone to Player 2 with a privacy screen hiding Player 1's first card!</li>
