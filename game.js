@@ -1,7 +1,9 @@
 (() => {
+  const TARGET = 27;
+
   // ===== SOUND ENGINE (Web Audio API — Procedural & Copyright-Free) =====
   const SoundFX = {
-    enabled: localStorage.getItem("override21_sound") !== "false",
+    enabled: localStorage.getItem("override27_sound") !== "false",
     ctx: null,
     init() {
       if (!this.ctx) {
@@ -63,6 +65,13 @@
     { id: "card-holo", name: "Pearl Holo", price: 1200, preview: "linear-gradient(135deg, #e0f2fe, #f3e8ff, #fce7f3)" }
   ];
 
+  const SHOP_RINGS = [
+    { id: "ring-gold", name: "Classic Gold Ring", price: 0, preview: "radial-gradient(circle, #fef3c7, #f59e0b)" },
+    { id: "ring-emerald", name: "Emerald Pulse", price: 400, preview: "radial-gradient(circle, #a7f3d0, #10b981)" },
+    { id: "ring-diamond", name: "Royal Diamond", price: 800, preview: "radial-gradient(circle, #e0f2fe, #38bdf8)" },
+    { id: "ring-flame", name: "Inferno Ring", price: 1500, preview: "radial-gradient(circle, #fde047, #ef4444)" }
+  ];
+
   // ===== TACTICAL GAMBITS =====
   const GAMBIT_POOL = [
     {
@@ -82,7 +91,7 @@
       desc: "Subtract 2 from your total",
       canUse: () => isActivePlayerPhase() && sumHand(getActiveHand()) >= 3,
       use: () => {
-        getActiveHand().push(makeCard(-2, true, "-2"));
+        getActiveHand().push(makeModifierCard(-2, "-2"));
         setDialogue("Nudged total down by 2!");
       }
     },
@@ -92,14 +101,14 @@
       desc: "Add +1 to your current total",
       canUse: () => isActivePlayerPhase(),
       use: () => {
-        getActiveHand().push(makeCard(1, true, "+1"));
+        getActiveHand().push(makeModifierCard(1, "+1"));
         setDialogue("Boosted total by +1!");
       }
     },
     {
       id: "swap",
       name: "🔄 SWAP LAST",
-      desc: "Trade your last tile with opponent's",
+      desc: "Trade your last card with opponent's",
       canUse: () =>
         isActivePlayerPhase() &&
         lastNaturalTile(getActiveHand()) !== null &&
@@ -112,29 +121,78 @@
         const temp = myHand[pIdx];
         myHand[pIdx] = oppHand[dIdx];
         oppHand[dIdx] = temp;
-        setDialogue("Swapped the last number card!");
+        setDialogue("Swapped the last card!");
       }
     }
   ];
 
-  // ===== STATE =====
+  // ===== 52-CARD DECK & STATE =====
   let cardUid = 1;
-  function makeCard(val, isModifier = false, label = null) {
-    return { id: `c_${cardUid++}`, val, isModifier, label: label ?? String(val) };
+  function makeModifierCard(val, label) {
+    return { id: `c_${cardUid++}`, rank: label, suit: "", val, isAce: false, isModifier: true, label };
   }
 
-  const savedOwnedThemes = JSON.parse(localStorage.getItem("override21_owned_themes") || '["theme-emerald"]');
-  const savedOwnedCards = JSON.parse(localStorage.getItem("override21_owned_cards") || '["card-classic"]');
+  function buildShuffledDeck() {
+    const suits = [
+      { sym: "♠", color: "black" },
+      { sym: "♥", color: "red" },
+      { sym: "♦", color: "red" },
+      { sym: "♣", color: "black" }
+    ];
+    const ranks = [
+      { r: "A", val: 11, isAce: true },
+      { r: "2", val: 2, isAce: false },
+      { r: "3", val: 3, isAce: false },
+      { r: "4", val: 4, isAce: false },
+      { r: "5", val: 5, isAce: false },
+      { r: "6", val: 6, isAce: false },
+      { r: "7", val: 7, isAce: false },
+      { r: "8", val: 8, isAce: false },
+      { r: "9", val: 9, isAce: false },
+      { r: "10", val: 10, isAce: false },
+      { r: "J", val: 10, isAce: false },
+      { r: "Q", val: 10, isAce: false },
+      { r: "K", val: 10, isAce: false }
+    ];
+
+    const deck = [];
+    for (const s of suits) {
+      for (const rk of ranks) {
+        deck.push({
+          id: `c_${cardUid++}`,
+          rank: rk.r,
+          suit: s.sym,
+          suitColor: s.color,
+          val: rk.val,
+          isAce: rk.isAce,
+          isModifier: false,
+          label: `${rk.r}${s.sym}`
+        });
+      }
+    }
+
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
+  }
+
+  const savedOwnedThemes = JSON.parse(localStorage.getItem("override27_owned_themes") || '["theme-emerald"]');
+  const savedOwnedCards = JSON.parse(localStorage.getItem("override27_owned_cards") || '["card-classic"]');
+  const savedOwnedRings = JSON.parse(localStorage.getItem("override27_owned_rings") || '["ring-gold"]');
 
   const state = {
     mode: "SOLO",
-    chips: Number(localStorage.getItem("override21_chips")) || 1000,
-    streak: Number(localStorage.getItem("override21_streak")) || 0,
-    fastMode: localStorage.getItem("override21_fast") === "true",
-    equippedTheme: localStorage.getItem("override21_theme") || "theme-emerald",
-    equippedCard: localStorage.getItem("override21_card") || "card-classic",
+    chips: Number(localStorage.getItem("override27_chips")) || 1000,
+    streak: Number(localStorage.getItem("override27_streak")) || 0,
+    fastMode: localStorage.getItem("override27_fast") === "true",
+    equippedTheme: localStorage.getItem("override27_theme") || "theme-emerald",
+    equippedCard: localStorage.getItem("override27_card") || "card-classic",
+    equippedRing: localStorage.getItem("override27_ring") || "ring-gold",
     ownedThemes: savedOwnedThemes,
     ownedCards: savedOwnedCards,
+    ownedRings: savedOwnedRings,
 
     p1Wins: 0,
     p2Wins: 0,
@@ -174,6 +232,7 @@
     rightStatLabel: document.getElementById("right-stat-label"),
     streak: document.getElementById("streak-display"),
     pot: document.getElementById("pot-display"),
+    deckCountLabel: document.getElementById("deck-count-label"),
 
     opponentName: document.getElementById("opponent-name"),
     playerName: document.getElementById("player-name"),
@@ -185,7 +244,6 @@
     playerBadge: document.getElementById("player-score-badge"),
     playerMeter: document.getElementById("player-meter"),
     dealerDialogue: document.getElementById("dealer-dialogue"),
-    poolPills: document.getElementById("pool-pills"),
     gambitSlots: document.getElementById("gambit-slots"),
     tableFelt: document.getElementById("table-felt"),
 
@@ -220,6 +278,7 @@
     shopChipsVal: document.getElementById("shop-chips-val"),
     shopThemesGrid: document.getElementById("shop-themes-grid"),
     shopCardsGrid: document.getElementById("shop-cards-grid"),
+    shopRingsGrid: document.getElementById("shop-rings-grid"),
 
     settingsModal: document.getElementById("settings-modal"),
     closeSettingsBtn: document.getElementById("close-settings-btn"),
@@ -235,18 +294,20 @@
 
   // ===== HELPERS =====
   function applyCosmetics() {
-    document.body.className = `${state.equippedTheme} ${state.equippedCard}`;
+    document.body.className = `${state.equippedTheme} ${state.equippedCard} ${state.equippedRing}`;
   }
 
   function saveProgress() {
-    localStorage.setItem("override21_chips", String(state.chips));
-    localStorage.setItem("override21_streak", String(state.streak));
-    localStorage.setItem("override21_sound", String(SoundFX.enabled));
-    localStorage.setItem("override21_fast", String(state.fastMode));
-    localStorage.setItem("override21_theme", state.equippedTheme);
-    localStorage.setItem("override21_card", state.equippedCard);
-    localStorage.setItem("override21_owned_themes", JSON.stringify(state.ownedThemes));
-    localStorage.setItem("override21_owned_cards", JSON.stringify(state.ownedCards));
+    localStorage.setItem("override27_chips", String(state.chips));
+    localStorage.setItem("override27_streak", String(state.streak));
+    localStorage.setItem("override27_sound", String(SoundFX.enabled));
+    localStorage.setItem("override27_fast", String(state.fastMode));
+    localStorage.setItem("override27_theme", state.equippedTheme);
+    localStorage.setItem("override27_card", state.equippedCard);
+    localStorage.setItem("override27_ring", state.equippedRing);
+    localStorage.setItem("override27_owned_themes", JSON.stringify(state.ownedThemes));
+    localStorage.setItem("override27_owned_cards", JSON.stringify(state.ownedCards));
+    localStorage.setItem("override27_owned_rings", JSON.stringify(state.ownedRings));
   }
 
   function isActivePlayerPhase() {
@@ -265,8 +326,23 @@
     return state.phase === "P2_TURN" ? state.p2Gambits : state.p1Gambits;
   }
 
+  // Dynamic Ace logic (11 or 1) for Target 27!
   function sumHand(hand) {
-    return hand.reduce((acc, c) => acc + c.val, 0);
+    let total = 0;
+    let aces = 0;
+    for (const c of hand) {
+      if (c.isAce) {
+        aces += 1;
+        total += 11;
+      } else {
+        total += c.val;
+      }
+    }
+    while (total > TARGET && aces > 0) {
+      total -= 10;
+      aces -= 1;
+    }
+    return total;
   }
 
   function lastNaturalTile(hand) {
@@ -283,19 +359,9 @@
     return -1;
   }
 
-  function buildShuffledDeck() {
-    const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-    for (let i = nums.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [nums[i], nums[j]] = [nums[j], nums[i]];
-    }
-    return nums;
-  }
-
   function drawFromDeck() {
-    if (state.deck.length === 0) return null;
-    const val = state.deck.pop();
-    return makeCard(val, false, String(val));
+    if (state.deck.length === 0) state.deck = buildShuffledDeck();
+    return state.deck.pop();
   }
 
   function setDialogue(text) {
@@ -328,7 +394,6 @@
     el.chipStackArea.innerHTML = "";
     if (amount <= 0) return;
 
-    // Break bet into denomination chips (max 14 visual chips for clean stack)
     const chipsList = [];
     let rem = amount;
     const denoms = [500, 250, 100, 50];
@@ -353,7 +418,7 @@
     });
   }
 
-  // ===== 3D CARD RENDERING WITH FLIP REVEAL =====
+  // ===== 3D REAL PLAYING CARD RENDERING =====
   function renderHandCards(container, hand, hideFirstCard) {
     container.innerHTML = "";
     hand.forEach((card, idx) => {
@@ -365,10 +430,25 @@
         wrapper.classList.add("peeked");
       }
 
+      let frontContent = "";
+      let suitClass = "";
+      if (card.isModifier) {
+        frontContent = `<span class="card-center-suit">${card.label}</span>`;
+      } else {
+        suitClass = card.suitColor === "red" ? "suit-red" : "suit-black";
+        const isRoyal = ["J", "Q", "K", "A"].includes(card.rank);
+        const centerDisplay = isRoyal ? `${card.rank}${card.suit}` : card.suit;
+        frontContent = `
+          <div class="card-corner-tl"><span>${card.rank}</span><span>${card.suit}</span></div>
+          <div class="card-center-suit">${centerDisplay}</div>
+          <div class="card-corner-br"><span>${card.rank}</span><span>${card.suit}</span></div>
+        `;
+      }
+
       wrapper.innerHTML = `
         <div class="card-inner">
           <div class="card-face card-back">?</div>
-          <div class="card-face card-front" data-val="${card.label}">${card.label}</div>
+          <div class="card-face card-front ${suitClass}">${frontContent}</div>
         </div>
       `;
 
@@ -448,6 +528,7 @@
     state.p2Hand = [];
     state.p1Gambits = [];
     state.p2Gambits = [];
+    state.deck = buildShuffledDeck();
     state.revealedCardIds.clear();
     lastRenderedBet = -1;
     state.phase = "BETTING";
@@ -463,7 +544,7 @@
     } else {
       el.gameModeTitle.textContent = "2P PASS & PLAY";
       el.gameModeSub.textContent = "Local 1v1 Match";
-      setDialogue("Player 1 goes first! Hit Deal Numbers to begin.");
+      setDialogue("Player 1 goes first! Hit Deal Cards to begin.");
     }
 
     render();
@@ -486,7 +567,8 @@
       el.pot.textContent = "1v1 HONOR DUEL";
     }
 
-    // Render 2D animated chip stack on your side of table
+    el.deckCountLabel.textContent = `${state.deck.length} LEFT`;
+
     const tableBetAmt = state.phase === "BETTING" ? state.pendingBet : state.activeBet;
     renderChipStack(tableBetAmt);
 
@@ -505,42 +587,22 @@
       el.opponentName.textContent = "PLAYER 2";
     }
 
-    // 1-11 Pool Tracker
-    el.poolPills.innerHTML = "";
-    for (let n = 1; n <= 11; n++) {
-      const pill = document.createElement("span");
-      pill.className = "pool-num";
-      pill.textContent = n;
-      const isInDeck = state.deck.includes(n);
-      const isHiddenTopCard =
-        isActivePlayerPhase() &&
-        !state.opponentRevealed &&
-        topHand[0] &&
-        topHand[0].val === n;
-
-      if (state.phase !== "BETTING" && !isInDeck && !isHiddenTopCard) {
-        pill.classList.add("used");
-      }
-      el.poolPills.appendChild(pill);
-    }
-
-    // Render Top & Bottom 3D Cards
     const hideTopFirst = !state.opponentRevealed && isActivePlayerPhase();
     renderHandCards(el.dealerCards, topHand, hideTopFirst);
     renderHandCards(el.playerCards, bottomHand, false);
 
-    // Bottom Score & Meter
+    // Bottom Score & Meter (out of 27)
     const bTotal = sumHand(bottomHand);
     el.playerScore.textContent = bTotal;
     el.playerBadge.classList.remove("bust", "perfect");
-    if (bTotal > 21) el.playerBadge.classList.add("bust");
-    else if (bTotal === 21) el.playerBadge.classList.add("perfect");
+    if (bTotal > TARGET) el.playerBadge.classList.add("bust");
+    else if (bTotal === TARGET) el.playerBadge.classList.add("perfect");
 
-    const pct = Math.min(100, Math.max(0, (bTotal / 21) * 100));
+    const pct = Math.min(100, Math.max(0, (bTotal / TARGET) * 100));
     el.playerMeter.style.width = `${pct}%`;
     el.playerMeter.classList.remove("danger", "bust");
-    if (bTotal > 21) el.playerMeter.classList.add("bust");
-    else if (bTotal >= 18) el.playerMeter.classList.add("danger");
+    if (bTotal > TARGET) el.playerMeter.classList.add("bust");
+    else if (bTotal >= 23) el.playerMeter.classList.add("danger");
 
     // Top Score
     el.dealerBadge.classList.remove("bust", "perfect");
@@ -551,15 +613,15 @@
     } else {
       const tTotal = sumHand(topHand);
       el.dealerScore.textContent = tTotal;
-      if (tTotal > 21) el.dealerBadge.classList.add("bust");
-      else if (tTotal === 21) el.dealerBadge.classList.add("perfect");
+      if (tTotal > TARGET) el.dealerBadge.classList.add("bust");
+      else if (tTotal === TARGET) el.dealerBadge.classList.add("perfect");
     }
 
-    // Gambits
+    // Tactical Gambits
     const activeGambits = getActiveGambits();
     el.gambitSlots.innerHTML = "";
     if (activeGambits.length === 0) {
-      el.gambitSlots.innerHTML = `<span style="font-size:0.78rem; color:rgba(255,255,255,0.78);">Deal numbers to receive Tactical Cards...</span>`;
+      el.gambitSlots.innerHTML = `<span style="font-size:0.78rem; color:rgba(255,255,255,0.78);">Deal cards to receive Tactical Cards...</span>`;
     } else {
       activeGambits.forEach((g, i) => {
         const btn = document.createElement("button");
@@ -587,14 +649,13 @@
     el.playControls.classList.toggle("hidden", !isActivePlayerPhase() && state.phase !== "DEALER_TURN");
     el.roundOverControls.classList.toggle("hidden", state.phase !== "ROUND_OVER");
 
-    el.hitBtn.disabled = !isActivePlayerPhase() || state.deck.length === 0;
+    el.hitBtn.disabled = !isActivePlayerPhase();
     el.standBtn.disabled = !isActivePlayerPhase();
     el.doubleBtn.classList.toggle("hidden", state.mode === "MULTI");
     el.doubleBtn.disabled =
       state.mode === "MULTI" ||
       state.phase !== "P1_TURN" ||
-      state.chips < state.activeBet ||
-      state.deck.length === 0;
+      state.chips < state.activeBet;
   }
 
   // ===== GAMEPLAY FLOW =====
@@ -610,7 +671,7 @@
     }
 
     state.revealedCardIds.clear();
-    state.deck = buildShuffledDeck();
+    if (state.deck.length < 14) state.deck = buildShuffledDeck();
     state.p1Hand = [drawFromDeck(), drawFromDeck()];
     state.p2Hand = [drawFromDeck(), drawFromDeck()];
     state.opponentRevealed = false;
@@ -622,7 +683,7 @@
     state.p2Gambits = pickTwo();
 
     if (state.mode === "SOLO") {
-      setDialogue("Your move! Hit for another number, or Stand.");
+      setDialogue("Your move! Draw closer to 27, or Stand.");
     } else {
       setDialogue("Player 1's turn! Player 2, look away from the screen.");
     }
@@ -641,25 +702,25 @@
     hand.push(card);
     const total = sumHand(hand);
 
-    if (total > 21) {
+    if (total > TARGET) {
       SoundFX.bust();
       triggerShake();
       const hasRescueNudge = getActiveGambits().some(
-        (g) => !g.used && g.id === "nudge_minus" && total - 2 <= 21
+        (g) => !g.used && g.id === "nudge_minus" && total - 2 <= TARGET
       );
       if (hasRescueNudge) {
         setDialogue(`Whoa, ${total}! Use NUDGE -2 to survive or Stand to bust!`);
         render();
         return;
       }
-      setDialogue(`Over 21 (${total})! Busted.`);
+      setDialogue(`Over 27 (${total})! Busted.`);
       render();
       setTimeout(resolveRound, 500);
       return;
     }
 
-    if (total === 21) {
-      setDialogue("Exact 21!! Locking your hand...");
+    if (total === TARGET) {
+      setDialogue("Exact 27!! Locking your hand...");
       render();
       setTimeout(playerStand, 600);
       return;
@@ -677,7 +738,7 @@
     const card = drawFromDeck();
     if (card) state.p1Hand.push(card);
 
-    if (sumHand(state.p1Hand) > 21) {
+    if (sumHand(state.p1Hand) > TARGET) {
       SoundFX.bust();
       triggerShake();
       render();
@@ -703,7 +764,7 @@
     }
 
     const pTotal = sumHand(state.p1Hand);
-    if (pTotal > 21) {
+    if (pTotal > TARGET) {
       resolveRound();
       return;
     }
@@ -711,23 +772,21 @@
     state.phase = "DEALER_TURN";
     state.opponentRevealed = true;
     SoundFX.flip();
-    setDialogue("My turn! Flipping my hidden number...");
+    setDialogue("My turn! Flipping my hidden card...");
     render();
 
     await sleep(800);
 
+    // Dealer AI for Target 27: Hits below 22, or if behind player up to 25
     while (true) {
       const dTotal = sumHand(state.p2Hand);
-      if (dTotal >= 21 || state.deck.length === 0) break;
+      if (dTotal >= TARGET) break;
 
       const shouldBeatPlayer = dTotal < pTotal;
-      const underThreshold = dTotal < 17;
+      const underThreshold = dTotal < 22;
 
-      if (underThreshold || (shouldBeatPlayer && dTotal <= 19)) {
-        const safeCards = state.deck.filter((n) => dTotal + n <= 21);
-        if (safeCards.length === 0 && dTotal >= 17) break;
-
-        setDialogue("Drawing another number...");
+      if (underThreshold || (shouldBeatPlayer && dTotal <= 25)) {
+        setDialogue("Drawing another card...");
         await sleep(600);
         const nextCard = drawFromDeck();
         if (!nextCard) break;
@@ -752,7 +811,7 @@
     g.used = true;
     g.use();
 
-    if (sumHand(getActiveHand()) === 21) {
+    if (sumHand(getActiveHand()) === TARGET) {
       render();
       setTimeout(playerStand, 550);
       return;
@@ -770,11 +829,11 @@
 
     setTimeout(() => {
       if (state.mode === "MULTI") {
-        if (p1 > 21) {
+        if (p1 > TARGET) {
           state.p2Wins += 1;
           SoundFX.win();
           showResultOverlay("win", "BOOYAH!!", "PLAYER 2 WINS THE ROUND!", `P1 Busted (${p1}) vs P2 (${p2})`);
-        } else if (p2 > 21) {
+        } else if (p2 > TARGET) {
           state.p1Wins += 1;
           SoundFX.win();
           showResultOverlay("win", "BOOYAH!!", "PLAYER 1 WINS THE ROUND!", `P1 (${p1}) vs P2 Busted (${p2})`);
@@ -794,13 +853,12 @@
         return;
       }
 
-      // SOLO Mode Result
       const pot = state.activeBet * 2;
-      if (p1 > 21) {
+      if (p1 > TARGET) {
         state.streak = 0;
         SoundFX.bust();
-        showResultOverlay("loss", "BUSTED!", `YOU LOST ${state.activeBet} CHIPS`, `Your ${p1} went over 21`);
-      } else if (p2 > 21) {
+        showResultOverlay("loss", "BUSTED!", `YOU LOST ${state.activeBet} CHIPS`, `Your ${p1} went over 27`);
+      } else if (p2 > TARGET) {
         state.chips += pot;
         state.streak += 1;
         SoundFX.win();
@@ -809,7 +867,7 @@
         state.chips += pot;
         state.streak += 1;
         SoundFX.win();
-        const shout = p1 === 21 ? "21! BOOYAH!!" : "BOOYAH!!";
+        const shout = p1 === TARGET ? "27! BOOYAH!!" : "BOOYAH!!";
         showResultOverlay("win", shout, `YOU WON +${state.activeBet} CHIPS!`, `Your ${p1} vs Dealer ${p2}`);
       } else if (p1 < p2) {
         state.streak = 0;
@@ -853,79 +911,49 @@
     render();
   }
 
-  // ===== SHOP RENDERING =====
+  // ===== SHOP RENDERING (THEMES + CARDS + RINGS) =====
+  function renderShopSection(gridEl, catalog, ownedArr, equippedKey, equipField, storageArr) {
+    gridEl.innerHTML = "";
+    catalog.forEach((item) => {
+      const owned = ownedArr.includes(item.id);
+      const equipped = state[equippedKey] === item.id;
+      const card = document.createElement("div");
+      card.className = `shop-item ${equipped ? "equipped" : ""}`;
+      card.innerHTML = `
+        <div class="shop-preview" style="background:${item.preview}"></div>
+        <strong>${item.name}</strong>
+        <button class="shop-action-btn ${equipped ? "equipped-btn" : owned ? "owned" : ""}">
+          ${equipped ? "EQUIPPED ✓" : owned ? "EQUIP" : `${item.price} CHIPS`}
+        </button>
+      `;
+      card.querySelector("button").onclick = () => {
+        if (equipped) return;
+        if (owned) {
+          SoundFX.chip();
+          state[equippedKey] = item.id;
+        } else if (state.chips >= item.price) {
+          SoundFX.win();
+          state.chips -= item.price;
+          ownedArr.push(item.id);
+          state[equippedKey] = item.id;
+        } else {
+          SoundFX.bust();
+          return;
+        }
+        applyCosmetics();
+        saveProgress();
+        renderShop();
+        el.menuChips.textContent = `${state.chips.toLocaleString()} CHIPS`;
+      };
+      gridEl.appendChild(card);
+    });
+  }
+
   function renderShop() {
     el.shopChipsVal.textContent = `${state.chips.toLocaleString()} CHIPS`;
-
-    el.shopThemesGrid.innerHTML = "";
-    SHOP_THEMES.forEach((item) => {
-      const owned = state.ownedThemes.includes(item.id);
-      const equipped = state.equippedTheme === item.id;
-      const card = document.createElement("div");
-      card.className = `shop-item ${equipped ? "equipped" : ""}`;
-      card.innerHTML = `
-        <div class="shop-preview" style="background:${item.preview}"></div>
-        <strong>${item.name}</strong>
-        <button class="shop-action-btn ${equipped ? "equipped-btn" : owned ? "owned" : ""}">
-          ${equipped ? "EQUIPPED ✓" : owned ? "EQUIP" : `${item.price} CHIPS`}
-        </button>
-      `;
-      card.querySelector("button").onclick = () => {
-        if (equipped) return;
-        if (owned) {
-          SoundFX.chip();
-          state.equippedTheme = item.id;
-        } else if (state.chips >= item.price) {
-          SoundFX.win();
-          state.chips -= item.price;
-          state.ownedThemes.push(item.id);
-          state.equippedTheme = item.id;
-        } else {
-          SoundFX.bust();
-          return;
-        }
-        applyCosmetics();
-        saveProgress();
-        renderShop();
-        el.menuChips.textContent = `${state.chips.toLocaleString()} CHIPS`;
-      };
-      el.shopThemesGrid.appendChild(card);
-    });
-
-    el.shopCardsGrid.innerHTML = "";
-    SHOP_CARDS.forEach((item) => {
-      const owned = state.ownedCards.includes(item.id);
-      const equipped = state.equippedCard === item.id;
-      const card = document.createElement("div");
-      card.className = `shop-item ${equipped ? "equipped" : ""}`;
-      card.innerHTML = `
-        <div class="shop-preview" style="background:${item.preview}"></div>
-        <strong>${item.name}</strong>
-        <button class="shop-action-btn ${equipped ? "equipped-btn" : owned ? "owned" : ""}">
-          ${equipped ? "EQUIPPED ✓" : owned ? "EQUIP" : `${item.price} CHIPS`}
-        </button>
-      `;
-      card.querySelector("button").onclick = () => {
-        if (equipped) return;
-        if (owned) {
-          SoundFX.chip();
-          state.equippedCard = item.id;
-        } else if (state.chips >= item.price) {
-          SoundFX.win();
-          state.chips -= item.price;
-          state.ownedCards.push(item.id);
-          state.equippedCard = item.id;
-        } else {
-          SoundFX.bust();
-          return;
-        }
-        applyCosmetics();
-        saveProgress();
-        renderShop();
-        el.menuChips.textContent = `${state.chips.toLocaleString()} CHIPS`;
-      };
-      el.shopCardsGrid.appendChild(card);
-    });
+    renderShopSection(el.shopThemesGrid, SHOP_THEMES, state.ownedThemes, "equippedTheme");
+    renderShopSection(el.shopCardsGrid, SHOP_CARDS, state.ownedCards, "equippedCard");
+    renderShopSection(el.shopRingsGrid, SHOP_RINGS, state.ownedRings, "equippedRing");
   }
 
   function syncSettingsUI() {
@@ -963,7 +991,7 @@
   el.passReadyBtn.addEventListener("click", () => {
     SoundFX.deal();
     el.passModal.classList.add("hidden");
-    setDialogue("Player 2's turn! Beat Player 1's score without going over 21.");
+    setDialogue("Player 2's turn! Beat Player 1's score without going over 27.");
     render();
   });
 
@@ -1013,8 +1041,10 @@
     state.streak = 0;
     state.equippedTheme = "theme-emerald";
     state.equippedCard = "card-classic";
+    state.equippedRing = "ring-gold";
     state.ownedThemes = ["theme-emerald"];
     state.ownedCards = ["card-classic"];
+    state.ownedRings = ["ring-gold"];
     applyCosmetics();
     saveProgress();
     el.menuChips.textContent = "1,000 CHIPS";
