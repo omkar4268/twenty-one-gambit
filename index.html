@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>21: OVERRIDE — Tactical Blackjack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="vignette"></div>
+
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="brand">
+        <span class="brand-badge">21</span>
+        <div>
+          <h1>OVERRIDE</h1>
+          <span class="subtitle">Tactical Number Duel</span>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill" title="Your Bankroll">
+          <span class="stat-label">CHIPS</span>
+          <span class="stat-value gold" id="chips-display">$1,000</span>
+        </div>
+        <div class="stat-pill" title="Win Streak">
+          <span class="stat-label">STREAK</span>
+          <span class="stat-value cyan" id="streak-display">0</span>
+        </div>
+        <button class="icon-btn" id="sound-btn" aria-label="Toggle Sound" title="Toggle Sound">🔊</button>
+        <button class="icon-btn" id="rules-btn" aria-label="How to Play" title="How to Play">?</button>
+      </div>
+    </header>
+
+    <!-- Main Table -->
+    <main class="table-felt" id="table-felt">
+      <!-- Dealer Zone -->
+      <section class="zone dealer-zone">
+        <div class="zone-header">
+          <div class="entity-tag">
+            <span class="dot dealer-dot"></span>
+            <span>THE DEALER</span>
+          </div>
+          <div class="score-badge" id="dealer-score-badge">
+            <span id="dealer-score">?</span>
+            <span class="score-cap">/ 21</span>
+          </div>
+        </div>
+
+        <div class="dealer-dialogue" id="dealer-dialogue">
+          "Place your bet. Let's see how close to 21 you dare to go."
+        </div>
+
+        <div class="cards-row" id="dealer-cards">
+          <!-- Dealer number tiles rendered here -->
+        </div>
+      </section>
+
+      <!-- Center Table Strip: Remaining Pool & Pot -->
+      <section class="table-center">
+        <div class="pot-banner">
+          <span class="pot-label">CURRENT POT</span>
+          <span class="pot-value" id="pot-display">$0</span>
+        </div>
+
+        <div class="pool-tracker" title="Numbers 1–11 still left in this round's deck">
+          <span class="pool-label">NUMBERS LEFT IN DECK:</span>
+          <div class="pool-pills" id="pool-pills"></div>
+        </div>
+      </section>
+
+      <!-- Player Zone -->
+      <section class="zone player-zone">
+        <div class="cards-row" id="player-cards">
+          <!-- Player number tiles rendered here -->
+        </div>
+
+        <div class="zone-header">
+          <div class="entity-tag">
+            <span class="dot player-dot"></span>
+            <span>YOU</span>
+          </div>
+          <div class="score-badge player-badge" id="player-score-badge">
+            <span id="player-score">0</span>
+            <span class="score-cap">/ 21</span>
+          </div>
+        </div>
+
+        <!-- Progress bar toward 21 -->
+        <div class="meter-track">
+          <div class="meter-fill" id="player-meter"></div>
+        </div>
+      </section>
+
+      <!-- Tactical Gambit Cards (Power-ups) -->
+      <section class="gambit-bar" id="gambit-bar">
+        <span class="gambit-title">TACTICAL CARDS</span>
+        <div class="gambit-slots" id="gambit-slots">
+          <!-- Power-up buttons rendered here -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Action Controls -->
+    <footer class="controls-bar">
+      <!-- Betting Controls (Shown before round starts) -->
+      <div class="betting-controls" id="betting-controls">
+        <div class="bet-chips">
+          <button class="chip-btn" data-bet="50">+$50</button>
+          <button class="chip-btn" data-bet="100">+$100</button>
+          <button class="chip-btn" data-bet="250">+$250</button>
+          <button class="chip-btn all-in" data-bet="all">ALL IN</button>
+          <button class="chip-btn clear" id="clear-bet-btn">CLEAR</button>
+        </div>
+        <div class="deal-row">
+          <div class="current-bet-box">
+            <span>BET:</span>
+            <strong id="pending-bet-display">$100</strong>
+          </div>
+          <button class="action-btn primary deal-btn" id="deal-btn">DEAL NUMBERS</button>
+        </div>
+      </div>
+
+      <!-- Playing Controls (Shown during round) -->
+      <div class="play-controls hidden" id="play-controls">
+        <button class="action-btn primary" id="hit-btn">
+          <span class="btn-main">HIT</span>
+          <span class="btn-sub">Draw Number</span>
+        </button>
+        <button class="action-btn secondary" id="stand-btn">
+          <span class="btn-main">STAND</span>
+          <span class="btn-sub">Lock & End Turn</span>
+        </button>
+        <button class="action-btn accent" id="double-btn">
+          <span class="btn-main">2× DOUBLE</span>
+          <span class="btn-sub">2x Bet + 1 Draw</span>
+        </button>
+      </div>
+
+      <!-- Round Over Controls -->
+      <div class="round-over-controls hidden" id="round-over-controls">
+        <div class="result-banner" id="result-banner">YOU WIN +$200</div>
+        <button class="action-btn primary" id="next-round-btn">NEXT ROUND</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="modal-backdrop hidden" id="rules-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>HOW TO PLAY — 21: OVERRIDE</h2>
+        <button class="icon-btn" id="close-rules-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <ul>
+          <li><strong>The Goal:</strong> Get your total as close to <strong>21</strong> as possible without going over.</li>
+          <li><strong>Unique Number Deck (1–11):</strong> Each round uses numbers <strong>1 through 11</strong> (only one of each!). Watch the <em>Numbers Left</em> bar to count cards and predict the Dealer's hidden number!</li>
+          <li><strong>Win / Lose:</strong>
+            <ul>
+              <li>Go <strong>over 21</strong> = Instant <strong>BUST (Lose)</strong>.</li>
+              <li>Stop <strong>below the Dealer</strong> (when Dealer ≤ 21) = <strong>Lose</strong>.</li>
+              <li>Hit exact <strong>21</strong> or beat the Dealer = <strong>Win 2× Pot</strong>!</li>
+            </ul>
+          </li>
+          <li><strong>Tactical Cards:</strong> Every round you get special abilities like <em>PEEK</em> (reveal Dealer's hidden number), <em>NUDGE -2</em> (save yourself from busting), or <em>SWAP</em> (trade your last number with the Dealer's!).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
