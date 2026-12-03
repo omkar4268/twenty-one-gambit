@@ -29,21 +29,19 @@
       osc.start(start);
       osc.stop(start + duration);
     },
-    introSnap() {
-      this.playTone(523.25, 0.12, "triangle", 0.07, 0.55);
-      this.playTone(783.99, 0.25, "triangle", 0.08, 0.68);
-    },
-    chip() { this.playTone(1250, 0.06, "triangle", 0.06); },
-    deal() { this.playTone(420, 0.07, "sine", 0.07); this.playTone(620, 0.05, "triangle", 0.04, 0.03); },
+    chip() { this.playTone(1320, 0.055, "triangle", 0.065); },
+    deal() { this.playTone(440, 0.07, "sine", 0.07); this.playTone(660, 0.05, "triangle", 0.04, 0.03); },
+    flip() { this.playTone(580, 0.08, "triangle", 0.06); this.playTone(880, 0.08, "sine", 0.05, 0.05); },
     gambit() { this.playTone(740, 0.1, "sine", 0.08); this.playTone(980, 0.14, "sine", 0.07, 0.06); },
     win() {
-      this.playTone(523.25, 0.12, "triangle", 0.09, 0);
-      this.playTone(659.25, 0.12, "triangle", 0.09, 0.09);
-      this.playTone(783.99, 0.22, "triangle", 0.1, 0.18);
+      this.playTone(523.25, 0.11, "triangle", 0.09, 0);
+      this.playTone(659.25, 0.11, "triangle", 0.09, 0.09);
+      this.playTone(783.99, 0.14, "triangle", 0.1, 0.18);
+      this.playTone(1046.5, 0.28, "triangle", 0.11, 0.28);
     },
     bust() {
-      this.playTone(180, 0.18, "sawtooth", 0.08, 0);
-      this.playTone(120, 0.28, "sawtooth", 0.08, 0.12);
+      this.playTone(190, 0.18, "sawtooth", 0.08, 0);
+      this.playTone(125, 0.28, "sawtooth", 0.08, 0.12);
     },
     push() {
       this.playTone(440, 0.12, "sine", 0.06, 0);
@@ -70,11 +68,12 @@
     {
       id: "peek",
       name: "👁️ PEEK",
-      desc: "Reveal opponent's hidden number",
+      desc: "Flip opponent's hidden card",
       canUse: (s) => isActivePlayerPhase() && !s.opponentRevealed,
       use: () => {
         state.opponentRevealed = true;
-        setDialogue("Peeked at the hidden number!");
+        SoundFX.flip();
+        setDialogue("Peeked! Watch that hidden card flip over.");
       }
     },
     {
@@ -83,7 +82,7 @@
       desc: "Subtract 2 from your total",
       canUse: () => isActivePlayerPhase() && sumHand(getActiveHand()) >= 3,
       use: () => {
-        getActiveHand().push({ val: -2, isModifier: true, label: "-2" });
+        getActiveHand().push(makeCard(-2, true, "-2"));
         setDialogue("Nudged total down by 2!");
       }
     },
@@ -93,7 +92,7 @@
       desc: "Add +1 to your current total",
       canUse: () => isActivePlayerPhase(),
       use: () => {
-        getActiveHand().push({ val: 1, isModifier: true, label: "+1" });
+        getActiveHand().push(makeCard(1, true, "+1"));
         setDialogue("Boosted total by +1!");
       }
     },
@@ -113,17 +112,22 @@
         const temp = myHand[pIdx];
         myHand[pIdx] = oppHand[dIdx];
         oppHand[dIdx] = temp;
-        setDialogue("Swapped the last number tile!");
+        setDialogue("Swapped the last number card!");
       }
     }
   ];
 
-  // ===== PERSISTENT SAVE & STATE =====
+  // ===== STATE =====
+  let cardUid = 1;
+  function makeCard(val, isModifier = false, label = null) {
+    return { id: `c_${cardUid++}`, val, isModifier, label: label ?? String(val) };
+  }
+
   const savedOwnedThemes = JSON.parse(localStorage.getItem("override21_owned_themes") || '["theme-emerald"]');
   const savedOwnedCards = JSON.parse(localStorage.getItem("override21_owned_cards") || '["card-classic"]');
 
   const state = {
-    mode: "SOLO", // "SOLO" | "MULTI"
+    mode: "SOLO",
     chips: Number(localStorage.getItem("override21_chips")) || 1000,
     streak: Number(localStorage.getItem("override21_streak")) || 0,
     fastMode: localStorage.getItem("override21_fast") === "true",
@@ -132,22 +136,22 @@
     ownedThemes: savedOwnedThemes,
     ownedCards: savedOwnedCards,
 
-    // 2P scores
     p1Wins: 0,
     p2Wins: 0,
 
     pendingBet: 100,
     activeBet: 0,
-    phase: "BETTING", // BETTING | P1_TURN | P2_TURN | DEALER_TURN | ROUND_OVER
+    phase: "BETTING",
     deck: [],
     p1Hand: [],
-    p2Hand: [], // Also used as Dealer hand in SOLO mode
+    p2Hand: [],
     p1Gambits: [],
     p2Gambits: [],
-    opponentRevealed: false
+    opponentRevealed: false,
+    revealedCardIds: new Set()
   };
 
-  // ===== DOM ELEMENTS =====
+  // ===== DOM =====
   const el = {
     introScreen: document.getElementById("intro-screen"),
     menuScreen: document.getElementById("menu-screen"),
@@ -185,18 +189,28 @@
     gambitSlots: document.getElementById("gambit-slots"),
     tableFelt: document.getElementById("table-felt"),
 
+    tableBetSpot: document.getElementById("table-bet-spot"),
+    chipStackArea: document.getElementById("chip-stack-area"),
+    betSpotLabel: document.getElementById("bet-spot-label"),
+
     bettingControls: document.getElementById("betting-controls"),
     playControls: document.getElementById("play-controls"),
     roundOverControls: document.getElementById("round-over-controls"),
 
-    pendingBet: document.getElementById("pending-bet-display"),
     dealBtn: document.getElementById("deal-btn"),
     clearBetBtn: document.getElementById("clear-bet-btn"),
     hitBtn: document.getElementById("hit-btn"),
     standBtn: document.getElementById("stand-btn"),
     doubleBtn: document.getElementById("double-btn"),
-    resultBanner: document.getElementById("result-banner"),
     nextRoundBtn: document.getElementById("next-round-btn"),
+
+    victoryOverlay: document.getElementById("victory-overlay"),
+    victoryCard: document.getElementById("victory-card"),
+    victoryShout: document.getElementById("victory-shout"),
+    victorySub: document.getElementById("victory-sub"),
+    victoryScores: document.getElementById("victory-scores"),
+    overlayPlayAgainBtn: document.getElementById("overlay-play-again-btn"),
+    confettiLayer: document.getElementById("confetti-layer"),
 
     passModal: document.getElementById("pass-modal"),
     passReadyBtn: document.getElementById("pass-ready-btn"),
@@ -219,7 +233,7 @@
     closeRulesBtn: document.getElementById("close-rules-btn")
   };
 
-  // ===== THEME & SAVE HELPERS =====
+  // ===== HELPERS =====
   function applyCosmetics() {
     document.body.className = `${state.equippedTheme} ${state.equippedCard}`;
   }
@@ -281,7 +295,7 @@
   function drawFromDeck() {
     if (state.deck.length === 0) return null;
     const val = state.deck.pop();
-    return { val, isModifier: false, label: String(val) };
+    return makeCard(val, false, String(val));
   }
 
   function setDialogue(text) {
@@ -298,6 +312,111 @@
     return new Promise((res) => setTimeout(res, state.fastMode ? ms * 0.45 : ms));
   }
 
+  // ===== 2D CHIP STACK RENDERING ON TABLE =====
+  let lastRenderedBet = -1;
+  function renderChipStack(amount) {
+    if (state.mode === "MULTI") {
+      el.tableBetSpot.classList.add("hidden");
+      return;
+    }
+    el.tableBetSpot.classList.remove("hidden");
+    el.betSpotLabel.textContent = `BET: ${amount.toLocaleString()} CHIPS`;
+
+    if (amount === lastRenderedBet) return;
+    lastRenderedBet = amount;
+
+    el.chipStackArea.innerHTML = "";
+    if (amount <= 0) return;
+
+    // Break bet into denomination chips (max 14 visual chips for clean stack)
+    const chipsList = [];
+    let rem = amount;
+    const denoms = [500, 250, 100, 50];
+    for (const d of denoms) {
+      while (rem >= d && chipsList.length < 14) {
+        chipsList.push(d);
+        rem -= d;
+      }
+    }
+    if (rem > 0 && chipsList.length < 14) chipsList.push(50);
+
+    chipsList.forEach((val, idx) => {
+      const chip = document.createElement("div");
+      chip.className = `casino-chip c-${val}`;
+      chip.textContent = val;
+      const offsetY = -(idx * 3.5);
+      const offsetX = (idx % 2 === 0 ? -1 : 1) * (idx % 3);
+      chip.style.setProperty("--stack-y", `${offsetY}px`);
+      chip.style.setProperty("--stack-x", `${offsetX}px`);
+      chip.style.zIndex = String(idx + 1);
+      el.chipStackArea.appendChild(chip);
+    });
+  }
+
+  // ===== 3D CARD RENDERING WITH FLIP REVEAL =====
+  function renderHandCards(container, hand, hideFirstCard) {
+    container.innerHTML = "";
+    hand.forEach((card, idx) => {
+      const shouldHide = idx === 0 && hideFirstCard;
+      const wrapper = document.createElement("div");
+      wrapper.className = "card-3d";
+      if (card.isModifier) wrapper.classList.add("nudge");
+      if (idx === 0 && state.opponentRevealed && isActivePlayerPhase() && !shouldHide) {
+        wrapper.classList.add("peeked");
+      }
+
+      wrapper.innerHTML = `
+        <div class="card-inner">
+          <div class="card-face card-back">?</div>
+          <div class="card-face card-front" data-val="${card.label}">${card.label}</div>
+        </div>
+      `;
+
+      if (!shouldHide) {
+        if (state.revealedCardIds.has(card.id)) {
+          wrapper.classList.add("flipped");
+        } else {
+          state.revealedCardIds.add(card.id);
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => wrapper.classList.add("flipped"));
+          });
+        }
+      }
+
+      container.appendChild(wrapper);
+    });
+  }
+
+  // ===== CONFETTI & VICTORY OVERLAY =====
+  function spawnConfetti() {
+    el.confettiLayer.innerHTML = "";
+    const colors = ["#10b981", "#f59e0b", "#3b82f6", "#ec4899", "#fde047"];
+    for (let i = 0; i < 45; i++) {
+      const piece = document.createElement("div");
+      piece.className = "confetti-piece";
+      piece.style.left = `${Math.random() * 100}%`;
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDelay = `${Math.random() * 0.6}s`;
+      piece.style.animationDuration = `${1.8 + Math.random() * 1.2}s`;
+      el.confettiLayer.appendChild(piece);
+    }
+  }
+
+  function showResultOverlay(type, shout, sub, scoresText) {
+    el.victoryCard.classList.remove("loss-card", "tie-card");
+    if (type === "loss") el.victoryCard.classList.add("loss-card");
+    if (type === "tie") el.victoryCard.classList.add("tie-card");
+
+    el.victoryShout.textContent = shout;
+    el.victorySub.textContent = sub;
+    el.victoryScores.textContent = scoresText;
+
+    if (type === "win") spawnConfetti();
+    else el.confettiLayer.innerHTML = "";
+
+    el.victoryOverlay.classList.remove("hidden");
+  }
+
   // ===== INTRO & NAVIGATION =====
   let introDone = false;
   function finishIntro() {
@@ -311,9 +430,10 @@
   }
 
   function showMenu() {
+    el.victoryOverlay.classList.add("hidden");
     el.gameScreen.classList.add("hidden");
     el.menuScreen.classList.remove("hidden");
-    el.menuChips.textContent = `$${state.chips.toLocaleString()}`;
+    el.menuChips.textContent = `${state.chips.toLocaleString()} CHIPS`;
     el.menuStreak.textContent = `${state.streak} Streak`;
   }
 
@@ -328,15 +448,18 @@
     state.p2Hand = [];
     state.p1Gambits = [];
     state.p2Gambits = [];
+    state.revealedCardIds.clear();
+    lastRenderedBet = -1;
     state.phase = "BETTING";
 
+    el.victoryOverlay.classList.add("hidden");
     el.menuScreen.classList.add("hidden");
     el.gameScreen.classList.remove("hidden");
 
     if (mode === "SOLO") {
       el.gameModeTitle.textContent = "SOLO DUEL";
       el.gameModeSub.textContent = "Vs. House Dealer";
-      setDialogue("Place your bet! Let's see how close to 21 you can get.");
+      setDialogue("Tap chips below to stack your bet on the table!");
     } else {
       el.gameModeTitle.textContent = "2P PASS & PLAY";
       el.gameModeSub.textContent = "Local 1v1 Match";
@@ -346,15 +469,15 @@
     render();
   }
 
-  // ===== RENDERING =====
+  // ===== MAIN RENDER =====
   function render() {
-    // HUD
     if (state.mode === "SOLO") {
-      el.p1ChipsLabel.textContent = "CHIPS";
-      el.chips.textContent = `$${state.chips.toLocaleString()}`;
+      el.p1ChipsLabel.textContent = "YOUR CHIPS";
+      el.chips.textContent = state.chips.toLocaleString();
       el.rightStatLabel.textContent = "STREAK";
       el.streak.textContent = state.streak;
-      el.pot.textContent = `$${(state.activeBet * 2).toLocaleString()}`;
+      const shownPot = state.phase === "BETTING" ? state.pendingBet * 2 : state.activeBet * 2;
+      el.pot.textContent = `${shownPot.toLocaleString()} CHIPS`;
     } else {
       el.p1ChipsLabel.textContent = "P1 WINS";
       el.chips.textContent = state.p1Wins;
@@ -363,9 +486,10 @@
       el.pot.textContent = "1v1 HONOR DUEL";
     }
 
-    el.pendingBet.textContent = `$${state.pendingBet.toLocaleString()}`;
+    // Render 2D animated chip stack on your side of table
+    const tableBetAmt = state.phase === "BETTING" ? state.pendingBet : state.activeBet;
+    renderChipStack(tableBetAmt);
 
-    // Determine who is shown at bottom (active) vs top (opponent)
     const isP2Perspective = state.mode === "MULTI" && state.phase === "P2_TURN";
     const bottomHand = isP2Perspective ? state.p2Hand : state.p1Hand;
     const topHand = isP2Perspective ? state.p1Hand : state.p2Hand;
@@ -400,35 +524,10 @@
       el.poolPills.appendChild(pill);
     }
 
-    // Top Cards (Dealer or Opponent)
-    el.dealerCards.innerHTML = "";
-    topHand.forEach((card, idx) => {
-      const tile = document.createElement("div");
-      const isHidden = idx === 0 && !state.opponentRevealed && isActivePlayerPhase();
-      tile.className = "num-tile";
-      if (isHidden) {
-        tile.classList.add("hidden-tile");
-        tile.textContent = "?";
-      } else {
-        if (idx === 0 && state.opponentRevealed && isActivePlayerPhase()) {
-          tile.classList.add("peeked-tile");
-        }
-        tile.setAttribute("data-val", card.label);
-        tile.textContent = card.label;
-      }
-      el.dealerCards.appendChild(tile);
-    });
-
-    // Bottom Cards (Active Player)
-    el.playerCards.innerHTML = "";
-    bottomHand.forEach((card) => {
-      const tile = document.createElement("div");
-      tile.className = "num-tile";
-      if (card.isModifier) tile.classList.add("nudge-tile");
-      tile.setAttribute("data-val", card.label);
-      tile.textContent = card.label;
-      el.playerCards.appendChild(tile);
-    });
+    // Render Top & Bottom 3D Cards
+    const hideTopFirst = !state.opponentRevealed && isActivePlayerPhase();
+    renderHandCards(el.dealerCards, topHand, hideTopFirst);
+    renderHandCards(el.playerCards, bottomHand, false);
 
     // Bottom Score & Meter
     const bTotal = sumHand(bottomHand);
@@ -447,9 +546,8 @@
     el.dealerBadge.classList.remove("bust", "perfect");
     if (topHand.length === 0) {
       el.dealerScore.textContent = "?";
-    } else if (!state.opponentRevealed && isActivePlayerPhase()) {
-      const visibleSum = sumHand(topHand.slice(1));
-      el.dealerScore.textContent = `${visibleSum} + ?`;
+    } else if (hideTopFirst) {
+      el.dealerScore.textContent = `${sumHand(topHand.slice(1))} + ?`;
     } else {
       const tTotal = sumHand(topHand);
       el.dealerScore.textContent = tTotal;
@@ -457,11 +555,11 @@
       else if (tTotal === 21) el.dealerBadge.classList.add("perfect");
     }
 
-    // Tactical Gambits
+    // Gambits
     const activeGambits = getActiveGambits();
     el.gambitSlots.innerHTML = "";
     if (activeGambits.length === 0) {
-      el.gambitSlots.innerHTML = `<span style="font-size:0.78rem; color:rgba(255,255,255,0.75);">Deal numbers to receive Tactical Cards...</span>`;
+      el.gambitSlots.innerHTML = `<span style="font-size:0.78rem; color:rgba(255,255,255,0.78);">Deal numbers to receive Tactical Cards...</span>`;
     } else {
       activeGambits.forEach((g, i) => {
         const btn = document.createElement("button");
@@ -475,16 +573,13 @@
 
     // Controls Visibility
     if (state.mode === "MULTI" && state.phase === "BETTING") {
-      // In 2P mode, no chip betting needed—just a clean Start Round button!
       el.bettingControls.classList.remove("hidden");
       document.querySelector(".bet-chips").classList.add("hidden");
-      document.querySelector(".current-bet-box").classList.add("hidden");
       el.dealBtn.disabled = false;
       el.dealBtn.textContent = "DEAL 2P ROUND";
     } else {
       document.querySelector(".bet-chips").classList.remove("hidden");
-      document.querySelector(".current-bet-box").classList.remove("hidden");
-      el.dealBtn.textContent = "DEAL NUMBERS";
+      el.dealBtn.textContent = state.pendingBet > 0 ? `DEAL (${state.pendingBet} CHIPS)` : "SELECT CHIPS TO BET";
       el.bettingControls.classList.toggle("hidden", state.phase !== "BETTING");
       el.dealBtn.disabled = state.pendingBet <= 0 || state.pendingBet > state.chips;
     }
@@ -514,6 +609,7 @@
       state.activeBet = 0;
     }
 
+    state.revealedCardIds.clear();
     state.deck = buildShuffledDeck();
     state.p1Hand = [drawFromDeck(), drawFromDeck()];
     state.p2Hand = [drawFromDeck(), drawFromDeck()];
@@ -557,19 +653,15 @@
         return;
       }
       setDialogue(`Over 21 (${total})! Busted.`);
-      if (state.mode === "MULTI" && state.phase === "P1_TURN") {
-        // Even if P1 busts, P2 gets a quick celebration or auto-win
-        resolveRound();
-      } else {
-        resolveRound();
-      }
+      render();
+      setTimeout(resolveRound, 500);
       return;
     }
 
     if (total === 21) {
       setDialogue("Exact 21!! Locking your hand...");
       render();
-      setTimeout(playerStand, 550);
+      setTimeout(playerStand, 600);
       return;
     }
 
@@ -588,7 +680,8 @@
     if (sumHand(state.p1Hand) > 21) {
       SoundFX.bust();
       triggerShake();
-      resolveRound();
+      render();
+      setTimeout(resolveRound, 550);
     } else {
       playerStand();
     }
@@ -599,19 +692,16 @@
 
     if (state.mode === "MULTI") {
       if (state.phase === "P1_TURN") {
-        // Show privacy curtain before Player 2 plays
         state.phase = "P2_TURN";
         state.opponentRevealed = false;
         el.passModal.classList.remove("hidden");
         return;
       } else {
-        // Player 2 finished
         resolveRound();
         return;
       }
     }
 
-    // SOLO Mode -> Dealer Turn
     const pTotal = sumHand(state.p1Hand);
     if (pTotal > 21) {
       resolveRound();
@@ -620,11 +710,11 @@
 
     state.phase = "DEALER_TURN";
     state.opponentRevealed = true;
-    SoundFX.deal();
-    setDialogue("My turn! Revealing my hidden number...");
+    SoundFX.flip();
+    setDialogue("My turn! Flipping my hidden number...");
     render();
 
-    await sleep(750);
+    await sleep(800);
 
     while (true) {
       const dTotal = sumHand(state.p2Hand);
@@ -638,13 +728,13 @@
         if (safeCards.length === 0 && dTotal >= 17) break;
 
         setDialogue("Drawing another number...");
-        await sleep(650);
+        await sleep(600);
         const nextCard = drawFromDeck();
         if (!nextCard) break;
         SoundFX.deal();
         state.p2Hand.push(nextCard);
         render();
-        await sleep(500);
+        await sleep(550);
       } else {
         break;
       }
@@ -673,89 +763,79 @@
   function resolveRound() {
     state.phase = "ROUND_OVER";
     state.opponentRevealed = true;
+    render();
 
     const p1 = sumHand(state.p1Hand);
     const p2 = sumHand(state.p2Hand);
-    el.resultBanner.classList.remove("win", "lose", "push");
 
-    if (state.mode === "MULTI") {
-      if (p1 > 21) {
-        state.p2Wins += 1;
-        el.resultBanner.textContent = `P1 BUSTS (${p1}) — PLAYER 2 WINS!`;
-        el.resultBanner.classList.add("win");
-        SoundFX.win();
-      } else if (p2 > 21) {
-        state.p1Wins += 1;
-        el.resultBanner.textContent = `P2 BUSTS (${p2}) — PLAYER 1 WINS!`;
-        el.resultBanner.classList.add("win");
-        SoundFX.win();
-      } else if (p1 > p2) {
-        state.p1Wins += 1;
-        el.resultBanner.textContent = `P1 (${p1}) vs P2 (${p2}) — PLAYER 1 WINS!`;
-        el.resultBanner.classList.add("win");
-        SoundFX.win();
-      } else if (p2 > p1) {
-        state.p2Wins += 1;
-        el.resultBanner.textContent = `P2 (${p2}) vs P1 (${p1}) — PLAYER 2 WINS!`;
-        el.resultBanner.classList.add("win");
-        SoundFX.win();
-      } else {
-        el.resultBanner.textContent = `TIE (${p1} vs ${p2}) — DRAW!`;
-        el.resultBanner.classList.add("push");
-        SoundFX.push();
+    setTimeout(() => {
+      if (state.mode === "MULTI") {
+        if (p1 > 21) {
+          state.p2Wins += 1;
+          SoundFX.win();
+          showResultOverlay("win", "BOOYAH!!", "PLAYER 2 WINS THE ROUND!", `P1 Busted (${p1}) vs P2 (${p2})`);
+        } else if (p2 > 21) {
+          state.p1Wins += 1;
+          SoundFX.win();
+          showResultOverlay("win", "BOOYAH!!", "PLAYER 1 WINS THE ROUND!", `P1 (${p1}) vs P2 Busted (${p2})`);
+        } else if (p1 > p2) {
+          state.p1Wins += 1;
+          SoundFX.win();
+          showResultOverlay("win", "BOOYAH!!", "PLAYER 1 TAKES THE WIN!", `${p1} vs ${p2}`);
+        } else if (p2 > p1) {
+          state.p2Wins += 1;
+          SoundFX.win();
+          showResultOverlay("win", "BOOYAH!!", "PLAYER 2 TAKES THE WIN!", `${p2} vs ${p1}`);
+        } else {
+          SoundFX.push();
+          showResultOverlay("tie", "DEADLOCK!", "IT'S A DRAW!", `${p1} vs ${p2}`);
+        }
+        render();
+        return;
       }
-      setDialogue("Great match! Ready for the next round?");
+
+      // SOLO Mode Result
+      const pot = state.activeBet * 2;
+      if (p1 > 21) {
+        state.streak = 0;
+        SoundFX.bust();
+        showResultOverlay("loss", "BUSTED!", `YOU LOST ${state.activeBet} CHIPS`, `Your ${p1} went over 21`);
+      } else if (p2 > 21) {
+        state.chips += pot;
+        state.streak += 1;
+        SoundFX.win();
+        showResultOverlay("win", "BOOYAH!!", `YOU WON +${state.activeBet} CHIPS!`, `You (${p1}) vs Dealer Bust (${p2})`);
+      } else if (p1 > p2) {
+        state.chips += pot;
+        state.streak += 1;
+        SoundFX.win();
+        const shout = p1 === 21 ? "21! BOOYAH!!" : "BOOYAH!!";
+        showResultOverlay("win", shout, `YOU WON +${state.activeBet} CHIPS!`, `Your ${p1} vs Dealer ${p2}`);
+      } else if (p1 < p2) {
+        state.streak = 0;
+        SoundFX.bust();
+        showResultOverlay("loss", "HOUSE WINS", `YOU LOST ${state.activeBet} CHIPS`, `Your ${p1} vs Dealer ${p2}`);
+      } else {
+        state.chips += state.activeBet;
+        SoundFX.push();
+        showResultOverlay("tie", "PUSH!", `${state.activeBet} CHIPS RETURNED`, `Tied at ${p1} vs ${p2}`);
+      }
+
+      saveProgress();
       render();
-      return;
-    }
-
-    // SOLO Result
-    const pot = state.activeBet * 2;
-    if (p1 > 21) {
-      state.streak = 0;
-      el.resultBanner.textContent = `BUST (${p1}) — LOST $${state.activeBet}`;
-      el.resultBanner.classList.add("lose");
-      setDialogue("Over 21! The House collects.");
-      SoundFX.bust();
-    } else if (p2 > 21) {
-      state.chips += pot;
-      state.streak += 1;
-      el.resultBanner.textContent = `DEALER BUSTS (${p2}) — WIN +$${state.activeBet}!`;
-      el.resultBanner.classList.add("win");
-      setDialogue("Tch... I pushed too far. Well played!");
-      SoundFX.win();
-    } else if (p1 > p2) {
-      state.chips += pot;
-      state.streak += 1;
-      el.resultBanner.textContent = `${p1} vs ${p2} — YOU WIN +$${state.activeBet}!`;
-      el.resultBanner.classList.add("win");
-      setDialogue(p1 === 21 ? "Clean 21! Enjoy the chips." : "You beat the House!");
-      SoundFX.win();
-    } else if (p1 < p2) {
-      state.streak = 0;
-      el.resultBanner.textContent = `${p1} vs ${p2} — DEALER WINS`;
-      el.resultBanner.classList.add("lose");
-      setDialogue("Too low! Gotta push closer to 21 next time.");
-      SoundFX.bust();
-    } else {
-      state.chips += state.activeBet;
-      el.resultBanner.textContent = `TIE (${p1} vs ${p2}) — PUSH`;
-      el.resultBanner.classList.add("push");
-      setDialogue("Deadlock. Your bet is returned.");
-      SoundFX.push();
-    }
-
-    saveProgress();
-    render();
+    }, 350);
   }
 
   function resetToBetting() {
+    el.victoryOverlay.classList.add("hidden");
+    lastRenderedBet = -1;
+
     if (state.mode === "SOLO") {
       if (state.chips <= 0) {
         state.chips = 500;
-        setDialogue("Bankrupt? Here's a $500 Lounge Bailout. Come back stronger!");
+        setDialogue("Out of chips? Here's 500 FREE CHIPS! Stack 'em up.");
       } else {
-        setDialogue("Place your bet for the next round.");
+        setDialogue("Tap chips below to place your bet on the table!");
       }
       state.pendingBet = Math.min(100, state.chips);
     } else {
@@ -767,6 +847,7 @@
     state.p2Hand = [];
     state.p1Gambits = [];
     state.p2Gambits = [];
+    state.revealedCardIds.clear();
     state.phase = "BETTING";
     saveProgress();
     render();
@@ -774,7 +855,7 @@
 
   // ===== SHOP RENDERING =====
   function renderShop() {
-    el.shopChipsVal.textContent = `$${state.chips.toLocaleString()}`;
+    el.shopChipsVal.textContent = `${state.chips.toLocaleString()} CHIPS`;
 
     el.shopThemesGrid.innerHTML = "";
     SHOP_THEMES.forEach((item) => {
@@ -786,7 +867,7 @@
         <div class="shop-preview" style="background:${item.preview}"></div>
         <strong>${item.name}</strong>
         <button class="shop-action-btn ${equipped ? "equipped-btn" : owned ? "owned" : ""}">
-          ${equipped ? "EQUIPPED ✓" : owned ? "EQUIP" : `BUY $${item.price}`}
+          ${equipped ? "EQUIPPED ✓" : owned ? "EQUIP" : `${item.price} CHIPS`}
         </button>
       `;
       card.querySelector("button").onclick = () => {
@@ -806,7 +887,7 @@
         applyCosmetics();
         saveProgress();
         renderShop();
-        el.menuChips.textContent = `$${state.chips.toLocaleString()}`;
+        el.menuChips.textContent = `${state.chips.toLocaleString()} CHIPS`;
       };
       el.shopThemesGrid.appendChild(card);
     });
@@ -821,7 +902,7 @@
         <div class="shop-preview" style="background:${item.preview}"></div>
         <strong>${item.name}</strong>
         <button class="shop-action-btn ${equipped ? "equipped-btn" : owned ? "owned" : ""}">
-          ${equipped ? "EQUIPPED ✓" : owned ? "EQUIP" : `BUY $${item.price}`}
+          ${equipped ? "EQUIPPED ✓" : owned ? "EQUIP" : `${item.price} CHIPS`}
         </button>
       `;
       card.querySelector("button").onclick = () => {
@@ -841,13 +922,12 @@
         applyCosmetics();
         saveProgress();
         renderShop();
-        el.menuChips.textContent = `$${state.chips.toLocaleString()}`;
+        el.menuChips.textContent = `${state.chips.toLocaleString()} CHIPS`;
       };
       el.shopCardsGrid.appendChild(card);
     });
   }
 
-  // ===== SETTINGS UI =====
   function syncSettingsUI() {
     el.soundBtn.textContent = SoundFX.enabled ? "🔊" : "🔇";
     el.settingSoundToggle.textContent = SoundFX.enabled ? "ON" : "OFF";
@@ -857,7 +937,7 @@
     el.settingFastToggle.classList.toggle("off", !state.fastMode);
   }
 
-  // ===== EVENT LISTENERS =====
+  // ===== EVENTS =====
   el.introScreen.addEventListener("click", finishIntro);
   setTimeout(finishIntro, 2150);
 
@@ -908,6 +988,7 @@
   el.standBtn.addEventListener("click", playerStand);
   el.doubleBtn.addEventListener("click", playerDouble);
   el.nextRoundBtn.addEventListener("click", resetToBetting);
+  el.overlayPlayAgainBtn.addEventListener("click", resetToBetting);
 
   el.soundBtn.addEventListener("click", () => {
     SoundFX.enabled = !SoundFX.enabled;
@@ -936,7 +1017,7 @@
     state.ownedCards = ["card-classic"];
     applyCosmetics();
     saveProgress();
-    el.menuChips.textContent = "$1,000";
+    el.menuChips.textContent = "1,000 CHIPS";
     el.menuStreak.textContent = "0 Streak";
     el.settingsModal.classList.add("hidden");
     render();
@@ -953,7 +1034,6 @@
     });
   });
 
-  // Init
   applyCosmetics();
   syncSettingsUI();
   if (state.chips <= 0) state.chips = 1000;
