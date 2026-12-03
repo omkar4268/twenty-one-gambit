@@ -920,6 +920,37 @@ body.ring-flame .bet-circle-ring {
 .waiting-box { text-align: center; padding: 14px 8px 4px; }
 .room-code-display { font-family: 'JetBrains Mono', monospace; font-size: 2.4rem; font-weight: 800; letter-spacing: 8px; color: #991b1b; background: #fef3c7; border: 2px dashed #d4af37; border-radius: 16px; padding: 12px; margin-bottom: 10px; }
 
+/* QoL Upgrades: Rebet Row, Daily Bonus, Career Stats, Hot Streak */
+.deal-btn-row { display: flex; gap: 8px; }
+.menu-btn.bonus-btn { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+.menu-btn.bonus-btn.claimed { background: var(--page-bg); border-color: var(--border-soft); color: var(--text-muted); opacity: 0.7; }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat-box {
+  background: var(--page-bg);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+}
+.sb-label { display: block; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 4px; }
+.stat-box strong { font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+
+.kb-hint {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  background: var(--page-bg);
+  padding: 8px;
+  border-radius: 10px;
+}
+
+.table-felt.hot-streak {
+  outline: 3.5px solid #fde047;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.35), 0 0 30px rgba(250, 204, 21, 0.45);
+}
+
 @media (max-width: 520px) {
   .card-3d { width: 54px; height: 78px; }
   .card-center-suit { font-size: 1.25rem; }
