@@ -85,6 +85,17 @@
         </button>
 
         <div class="menu-row-2">
+          <button class="menu-btn small-btn bonus-btn" id="menu-bonus-btn">
+            <span>🎁</span>
+            <strong id="bonus-btn-text">DAILY +300</strong>
+          </button>
+          <button class="menu-btn small-btn" id="menu-stats-btn">
+            <span>🏆</span>
+            <strong>CAREER STATS</strong>
+          </button>
+        </div>
+
+        <div class="menu-row-2">
           <button class="menu-btn small-btn" id="menu-settings-btn">
             <span>⚙️</span>
             <strong>SETTINGS</strong>
@@ -126,7 +137,7 @@
     <!-- SLEEK 2D ANIMATED TABLE -->
     <main class="table-felt" id="table-felt">
       <div class="table-rail"></div>
-      <div class="casino-felt-arc">27 PAYS 2 TO 1 &bull; DEALER STANDS ON 22</div>
+      <div class="casino-felt-arc">27 PAYS 2.5&times; &bull; 3+ STREAK +25% &bull; DEALER STANDS ON 22</div>
 
       <!-- Opponent / Dealer / Player 2 Zone -->
       <section class="zone dealer-zone">
@@ -207,7 +218,12 @@
           <button class="chip-btn all-in" data-bet="all">ALL IN</button>
           <button class="chip-btn clear" id="clear-bet-btn">CLEAR</button>
         </div>
-        <button class="action-btn primary deal-btn" id="deal-btn">DEAL CARDS</button>
+        <div class="deal-btn-row">
+          <button class="action-btn secondary rebet-btn" id="rebet-btn" style="flex:0.45;">
+            <span class="btn-main">REBET</span>
+          </button>
+          <button class="action-btn primary deal-btn" id="deal-btn" style="flex:1.2;">DEAL CARDS</button>
+        </div>
       </div>
 
       <div class="play-controls hidden" id="play-controls">
@@ -370,6 +386,27 @@
           <li><strong>Win / Lose:</strong> Over <strong>27</strong> = Instant <strong>BUST (Lose)</strong>. Lower than opponent (when ≤ 27) = <strong>Lose</strong>. Beat opponent or hit <strong>27</strong> = <strong>Win Chips!</strong></li>
           <li><strong>Tactical Cards:</strong> Use <em>PEEK</em>, <em>NUDGE -2</em>, <em>BOOST +1</em>, or <em>SWAP</em> to outsmart the table.</li>
         </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 8. CAREER STATS MODAL ===== -->
+  <div class="modal-backdrop hidden" id="stats-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🏆 CAREER STATS</h2>
+        <button class="icon-btn" id="close-stats-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-grid">
+          <div class="stat-box"><span class="sb-label">GAMES PLAYED</span><strong id="st-played">0</strong></div>
+          <div class="stat-box"><span class="sb-label">WIN RATE</span><strong id="st-winrate">0%</strong></div>
+          <div class="stat-box"><span class="sb-label">BEST STREAK</span><strong id="st-best-streak">0</strong></div>
+          <div class="stat-box"><span class="sb-label">PEAK CHIPS</span><strong id="st-peak-chips">1,000</strong></div>
+          <div class="stat-box"><span class="sb-label">EXACT 27s HIT</span><strong id="st-27s">0</strong></div>
+          <div class="stat-box"><span class="sb-label">TOTAL WON</span><strong id="st-total-won">0</strong></div>
+        </div>
+        <p class="kb-hint">💻 Desktop Shortcuts: <strong>Space/H</strong> Hit &bull; <strong>Enter/S</strong> Stand &bull; <strong>D</strong> Double &bull; <strong>1/2</strong> Tactical Cards</p>
       </div>
     </div>
   </div>
