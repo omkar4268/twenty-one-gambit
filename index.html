@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="theme-emerald card-classic ring-gold">
   <div class="bg-pattern"></div>
@@ -56,11 +57,20 @@
           <span class="m-arrow">→</span>
         </button>
 
+        <button class="menu-btn online-btn" id="menu-online-btn">
+          <span class="m-icon">🌐</span>
+          <div class="m-text">
+            <strong>ONLINE 1v1 (ROOM CODE)</strong>
+            <span>Play with a friend on two different phones</span>
+          </div>
+          <span class="m-arrow">→</span>
+        </button>
+
         <button class="menu-btn multi-btn" id="menu-multi-btn">
           <span class="m-icon">👥</span>
           <div class="m-text">
-            <strong>MULTIPLAYER (2P)</strong>
-            <span>Pass &amp; Play 1v1 on the same device</span>
+            <strong>PASS &amp; PLAY (2P)</strong>
+            <span>Play 1v1 on the same device</span>
           </div>
           <span class="m-arrow">→</span>
         </button>
@@ -242,6 +252,47 @@
       <button class="action-btn primary" id="pass-ready-btn" style="width:100%; margin-top:14px;">
         <span class="btn-main">I'M READY — START TURN</span>
       </button>
+    </div>
+  </div>
+
+  <!-- ===== 4B. ONLINE MULTIPLAYER LOBBY MODAL ===== -->
+  <div class="modal-backdrop hidden" id="online-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🌐 ONLINE 1v1 LOBBY</h2>
+        <button class="icon-btn" id="close-online-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="online-config-warning" class="online-warn hidden">
+          <strong>⚡ Supabase Key Needed</strong>
+          <p>Paste your free Supabase Project URL &amp; Anon Key below once (or ask your AI assistant to bake them in!).</p>
+          <input type="text" id="sb-url-input" class="online-input" placeholder="https://your-project.supabase.co" />
+          <input type="text" id="sb-key-input" class="online-input" placeholder="Supabase Anon / Publishable Key" />
+          <button class="action-btn primary" id="save-sb-btn" style="width:100%; margin-top:8px;">SAVE &amp; CONNECT</button>
+        </div>
+
+        <div id="online-lobby-actions">
+          <button class="action-btn primary" id="create-room-btn" style="width:100%; margin-bottom:14px;">
+            <span class="btn-main">CREATE ROOM</span>
+            <span class="btn-sub">Get a 4-letter code for your friend</span>
+          </button>
+
+          <div class="join-divider"><span>OR JOIN A FRIEND</span></div>
+
+          <div class="join-row">
+            <input type="text" id="join-code-input" class="code-input" maxlength="4" placeholder="CODE" />
+            <button class="action-btn accent" id="join-room-btn" style="flex:1;">
+              <span class="btn-main">JOIN ROOM</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="online-waiting-box" class="waiting-box hidden">
+          <div class="room-code-display" id="room-code-display">ABCD</div>
+          <p id="online-status-text">Waiting for friend to join...</p>
+          <button class="chip-btn clear" id="copy-code-btn" style="margin-top:10px; width:100%;">COPY ROOM CODE</button>
+        </div>
+      </div>
     </div>
   </div>
 
