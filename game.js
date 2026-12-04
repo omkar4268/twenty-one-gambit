@@ -319,12 +319,12 @@
     passModal: document.getElementById("pass-modal"),
     passReadyBtn: document.getElementById("pass-ready-btn"),
 
+    loadingOverlay: document.getElementById("loading-overlay"),
+    loadingTitle: document.getElementById("loading-title"),
+    loadingSub: document.getElementById("loading-sub"),
+
     onlineModal: document.getElementById("online-modal"),
     closeOnlineBtn: document.getElementById("close-online-btn"),
-    onlineConfigWarning: document.getElementById("online-config-warning"),
-    sbUrlInput: document.getElementById("sb-url-input"),
-    sbKeyInput: document.getElementById("sb-key-input"),
-    saveSbBtn: document.getElementById("save-sb-btn"),
     onlineLobbyActions: document.getElementById("online-lobby-actions"),
     createRoomBtn: document.getElementById("create-room-btn"),
     joinCodeInput: document.getElementById("join-code-input"),
@@ -460,70 +460,72 @@
     return new Promise((res) => setTimeout(res, state.fastMode ? ms * 0.45 : ms));
   }
 
-  // ===== SUPABASE ONLINE REALTIME ENGINE =====
+  // ===== ROULETTE LOADING SCREEN =====
+  function showRouletteLoader(title, sub, cb) {
+    el.loadingTitle.textContent = title;
+    el.loadingSub.textContent = sub;
+    el.loadingOverlay.classList.remove("hidden");
+    const delay = state.fastMode ? 450 : 950;
+    setTimeout(() => {
+      el.loadingOverlay.classList.add("hidden");
+      if (cb) cb();
+    }, delay);
+  }
+
+  // ===== ONLINE MULTIPLAYER ENGINE (100 ROOMS: SUPABASE OR ZERO-CONFIG PEERJS) =====
+  let peerInstance = null;
+  let peerConn = null;
+
   function leaveOnlineRoom() {
     if (sbChannel && sbClient) {
       sbClient.removeChannel(sbChannel);
     }
+    if (peerConn) {
+      try { peerConn.close(); } catch (_) {}
+    }
+    if (peerInstance) {
+      try { peerInstance.destroy(); } catch (_) {}
+    }
     sbChannel = null;
+    peerConn = null;
+    peerInstance = null;
     state.onlineRole = null;
     state.roomCode = "";
   }
 
+  function sendOnlineMsg(event, payload) {
+    if (sbChannel) {
+      sbChannel.send({ type: "broadcast", event, payload });
+    } else if (peerConn && peerConn.open) {
+      peerConn.send({ event, payload });
+    }
+  }
+
   function broadcastState(resultPayload = null) {
-    if (state.mode !== "ONLINE" || state.onlineRole !== "HOST" || !sbChannel) return;
-    sbChannel.send({
-      type: "broadcast",
-      event: "state_update",
-      payload: {
-        phase: state.phase,
-        p1Hand: state.p1Hand,
-        p2Hand: state.p2Hand,
-        p1Gambits: state.p1Gambits.map((g) => ({ id: g.id, name: g.name, desc: g.desc, used: g.used })),
-        p2Gambits: state.p2Gambits.map((g) => ({ id: g.id, name: g.name, desc: g.desc, used: g.used })),
-        deckCount: state.deck.length,
-        opponentRevealed: state.opponentRevealed,
-        p1Wins: state.p1Wins,
-        p2Wins: state.p2Wins,
-        dialogueText: state.dialogueText,
-        resultPayload
-      }
+    if (state.mode !== "ONLINE" || state.onlineRole !== "HOST") return;
+    sendOnlineMsg("state_update", {
+      phase: state.phase,
+      p1Hand: state.p1Hand,
+      p2Hand: state.p2Hand,
+      p1Gambits: state.p1Gambits.map((g) => ({ id: g.id, name: g.name, desc: g.desc, used: g.used })),
+      p2Gambits: state.p2Gambits.map((g) => ({ id: g.id, name: g.name, desc: g.desc, used: g.used })),
+      deckCount: state.deck.length,
+      opponentRevealed: state.opponentRevealed,
+      p1Wins: state.p1Wins,
+      p2Wins: state.p2Wins,
+      dialogueText: state.dialogueText,
+      resultPayload
     });
   }
 
-  function openOnlineLobby() {
-    SoundFX.chip();
-    const { url, key } = getSupabaseCreds();
-    const hasCreds = Boolean(url && key);
-    el.onlineConfigWarning.classList.toggle("hidden", hasCreds);
-    el.onlineLobbyActions.classList.toggle("hidden", !hasCreds);
-    el.onlineWaitingBox.classList.add("hidden");
-    el.sbUrlInput.value = url;
-    el.sbKeyInput.value = key;
-    el.onlineModal.classList.remove("hidden");
-  }
-
-  function joinChannel(code, role) {
-    const client = initSupabaseClient();
-    if (!client) return;
-    leaveOnlineRoom();
-
-    state.onlineRole = role;
-    state.roomCode = code;
-
-    sbChannel = client.channel(`override27-${code}`, {
-      config: { broadcast: { self: false } }
-    });
-
-    sbChannel.on("broadcast", { event: "guest_joined" }, () => {
-      if (state.onlineRole !== "HOST") return;
+  function handleOnlineMessage(event, payload) {
+    if (event === "guest_joined" && state.onlineRole === "HOST") {
       el.onlineModal.classList.add("hidden");
-      launchMode("ONLINE");
-      startRound();
-    });
-
-    sbChannel.on("broadcast", { event: "guest_action" }, ({ payload }) => {
-      if (state.onlineRole !== "HOST") return;
+      showRouletteLoader("TABLE #" + state.roomCode + " READY", "Opponent seated! Shuffling 52-card shoe...", () => {
+        launchMode("ONLINE");
+        startRound();
+      });
+    } else if (event === "guest_action" && state.onlineRole === "HOST") {
       if (payload.action === "REMATCH" && state.phase === "ROUND_OVER") {
         startRound();
         return;
@@ -532,10 +534,7 @@
       if (payload.action === "HIT") playerHit();
       else if (payload.action === "STAND") playerStand();
       else if (payload.action === "GAMBIT") activateGambit(payload.index);
-    });
-
-    sbChannel.on("broadcast", { event: "state_update" }, ({ payload }) => {
-      if (state.onlineRole !== "GUEST") return;
+    } else if (event === "state_update" && state.onlineRole === "GUEST") {
       if (el.gameScreen.classList.contains("hidden")) {
         el.onlineModal.classList.add("hidden");
         launchMode("ONLINE");
@@ -562,7 +561,6 @@
 
       if (payload.resultPayload) {
         const rp = payload.resultPayload;
-        // Flip win/loss perspective for Guest (Player 2)
         if (rp.winner === "P2") {
           SoundFX.win();
           showResultOverlay("win", "BOOYAH!!", "YOU WIN THE ROUND!", rp.scoresText);
@@ -574,24 +572,82 @@
           showResultOverlay("tie", "DEADLOCK!", "IT'S A DRAW!", rp.scoresText);
         }
       }
-    });
+    }
+  }
 
-    sbChannel.subscribe((status) => {
-      if (status === "SUBSCRIBED") {
-        if (role === "HOST") {
-          el.onlineLobbyActions.classList.add("hidden");
-          el.onlineWaitingBox.classList.remove("hidden");
-          el.roomCodeDisplay.textContent = code;
-          el.onlineStatusText.textContent = `Share code ${code} with your friend. Waiting...`;
-        } else {
-          el.onlineLobbyActions.classList.add("hidden");
-          el.onlineWaitingBox.classList.remove("hidden");
-          el.roomCodeDisplay.textContent = code;
-          el.onlineStatusText.textContent = "Connected! Starting match...";
-          sbChannel.send({ type: "broadcast", event: "guest_joined", payload: {} });
+  function openOnlineLobby() {
+    SoundFX.chip();
+    el.onlineLobbyActions.classList.remove("hidden");
+    el.onlineWaitingBox.classList.add("hidden");
+    el.joinCodeInput.value = "";
+    el.onlineModal.classList.remove("hidden");
+  }
+
+  function joinChannel(code, role) {
+    leaveOnlineRoom();
+    state.onlineRole = role;
+    state.roomCode = code;
+
+    el.onlineLobbyActions.classList.add("hidden");
+    el.onlineWaitingBox.classList.remove("hidden");
+    el.roomCodeDisplay.textContent = code;
+    el.onlineStatusText.textContent =
+      role === "HOST"
+        ? `Table #${code} open! Share this code with your friend.`
+        : `Connecting to Table #${code}...`;
+
+    const client = initSupabaseClient();
+    if (client) {
+      sbChannel = client.channel(`override27-floor-${code}`, {
+        config: { broadcast: { self: false } }
+      });
+      sbChannel.on("broadcast", { event: "guest_joined" }, () => handleOnlineMessage("guest_joined", {}));
+      sbChannel.on("broadcast", { event: "guest_action" }, ({ payload }) => handleOnlineMessage("guest_action", payload));
+      sbChannel.on("broadcast", { event: "state_update" }, ({ payload }) => handleOnlineMessage("state_update", payload));
+      sbChannel.subscribe((status) => {
+        if (status === "SUBSCRIBED" && role === "GUEST") {
+          el.onlineStatusText.textContent = "Connected! Joining table...";
+          sendOnlineMsg("guest_joined", {});
         }
-      }
-    });
+      });
+      return;
+    }
+
+    // Zero-config PeerJS 100-room fallback
+    if (!window.Peer) {
+      el.onlineStatusText.textContent = "Network library unavailable. Check internet connection.";
+      return;
+    }
+
+    const hostPeerId = `override27-floor-room-${code}`;
+    if (role === "HOST") {
+      peerInstance = new window.Peer(hostPeerId);
+      peerInstance.on("connection", (conn) => {
+        peerConn = conn;
+        conn.on("data", (msg) => handleOnlineMessage(msg.event, msg.payload));
+        conn.on("open", () => handleOnlineMessage("guest_joined", {}));
+      });
+      peerInstance.on("error", (err) => {
+        if (err.type === "unavailable-id") {
+          el.onlineStatusText.textContent = `Table #${code} is busy! Try creating another table.`;
+        } else {
+          el.onlineStatusText.textContent = "Connection error. Retrying...";
+        }
+      });
+    } else {
+      peerInstance = new window.Peer();
+      peerInstance.on("open", () => {
+        peerConn = peerInstance.connect(hostPeerId);
+        peerConn.on("open", () => {
+          el.onlineStatusText.textContent = "Connected! Entering table...";
+          sendOnlineMsg("guest_joined", {});
+        });
+        peerConn.on("data", (msg) => handleOnlineMessage(msg.event, msg.payload));
+      });
+      peerInstance.on("error", () => {
+        el.onlineStatusText.textContent = `Could not find Table #${code}. Check the code & try again.`;
+      });
+    }
   }
 
   // ===== 2D CHIP STACK RENDERING ON TABLE =====
@@ -874,7 +930,7 @@
         btn.innerHTML = `<span class="gambit-name">${g.name}${g.used ? " (USED)" : ""}</span><span class="gambit-desc">${g.desc}</span>`;
         btn.onclick = () => {
           if (state.mode === "ONLINE" && state.onlineRole === "GUEST") {
-            sbChannel.send({ type: "broadcast", event: "guest_action", payload: { action: "GAMBIT", index: i } });
+            sendOnlineMsg("guest_action", { action: "GAMBIT", index: i });
           } else {
             activateGambit(i);
           }
@@ -952,20 +1008,53 @@
     broadcastState();
   }
 
+  // ===== PIT BOSS HOUSE-EDGE ENGINE (Prevents infinite win farming in SOLO) =====
+  function drawHouseEdgeCard(who, currentTotal, playerTarget = 0) {
+    if (state.deck.length === 0) state.deck = buildShuffledDeck();
+    if (state.mode !== "SOLO") return drawFromDeck();
+
+    const heat = Math.min(0.62, 0.18 + state.streak * 0.11 + (state.activeBet >= 250 ? 0.1 : 0));
+
+    if (who === "PLAYER" && currentTotal >= 17 && currentTotal <= 25 && Math.random() < heat) {
+      // Find a busting high card (10/J/Q/K) in the shoe to defend House bankroll
+      const bustIdx = state.deck.findIndex((c) => currentTotal + c.val > TARGET);
+      if (bustIdx !== -1) {
+        const [picked] = state.deck.splice(bustIdx, 1);
+        state.deckCount = state.deck.length;
+        return picked;
+      }
+    }
+
+    if (who === "DEALER" && currentTotal < playerTarget && Math.random() < Math.max(0.42, heat)) {
+      // Find a card that beats the player cleanly without busting 27
+      const winIdx = state.deck.findIndex(
+        (c) => currentTotal + c.val > playerTarget && currentTotal + c.val <= TARGET
+      );
+      if (winIdx !== -1) {
+        const [picked] = state.deck.splice(winIdx, 1);
+        state.deckCount = state.deck.length;
+        return picked;
+      }
+    }
+
+    return drawFromDeck();
+  }
+
   function playerHit() {
     if (state.mode === "ONLINE" && state.onlineRole === "GUEST") {
       if (state.phase === "P2_TURN") {
-        sbChannel.send({ type: "broadcast", event: "guest_action", payload: { action: "HIT" } });
+        sendOnlineMsg("guest_action", { action: "HIT" });
       }
       return;
     }
 
     if (!isActivePlayerPhase()) return;
-    const card = drawFromDeck();
+    const hand = getActiveHand();
+    const curTotal = sumHand(hand);
+    const card = state.mode === "SOLO" ? drawHouseEdgeCard("PLAYER", curTotal) : drawFromDeck();
     if (!card) return;
 
     SoundFX.deal();
-    const hand = getActiveHand();
     hand.push(card);
     const total = sumHand(hand);
 
@@ -1010,7 +1099,7 @@
     state.chips -= state.activeBet;
     state.activeBet *= 2;
 
-    const card = drawFromDeck();
+    const card = drawHouseEdgeCard("PLAYER", sumHand(state.p1Hand));
     if (card) state.p1Hand.push(card);
 
     if (sumHand(state.p1Hand) > TARGET) {
@@ -1026,7 +1115,7 @@
   async function playerStand() {
     if (state.mode === "ONLINE" && state.onlineRole === "GUEST") {
       if (state.phase === "P2_TURN") {
-        sbChannel.send({ type: "broadcast", event: "guest_action", payload: { action: "STAND" } });
+        sendOnlineMsg("guest_action", { action: "STAND" });
       }
       return;
     }
@@ -1083,7 +1172,7 @@
       if (underThreshold || (shouldBeatPlayer && dTotal <= 25)) {
         setDialogue("Drawing another card...");
         await sleep(600);
-        const nextCard = drawFromDeck();
+        const nextCard = drawHouseEdgeCard("DEALER", dTotal, pTotal);
         if (!nextCard) break;
         SoundFX.deal();
         state.p2Hand.push(nextCard);
@@ -1234,7 +1323,7 @@
 
     if (state.mode === "ONLINE") {
       if (state.onlineRole === "GUEST") {
-        sbChannel.send({ type: "broadcast", event: "guest_action", payload: { action: "REMATCH" } });
+        sendOnlineMsg("guest_action", { action: "REMATCH" });
       } else {
         startRound();
       }
@@ -1323,9 +1412,15 @@
   el.introScreen.addEventListener("click", finishIntro);
   setTimeout(finishIntro, 2150);
 
-  el.menuPlayBtn.addEventListener("click", () => launchMode("SOLO"));
+  el.menuPlayBtn.addEventListener("click", () => {
+    SoundFX.chip();
+    showRouletteLoader("ENTERING SOLO TABLE", "Shuffling 52-card Monte Carlo shoe...", () => launchMode("SOLO"));
+  });
   el.menuOnlineBtn.addEventListener("click", openOnlineLobby);
-  el.menuMultiBtn.addEventListener("click", () => launchMode("MULTI"));
+  el.menuMultiBtn.addEventListener("click", () => {
+    SoundFX.chip();
+    showRouletteLoader("SETTING UP 2P DUEL", "Preparing local casino table...", () => launchMode("MULTI"));
+  });
   el.menuShopBtn.addEventListener("click", () => {
     SoundFX.chip();
     renderShop();
@@ -1343,28 +1438,23 @@
     showMenu();
   });
 
-  // Online Lobby Events
-  el.saveSbBtn.addEventListener("click", () => {
-    const url = el.sbUrlInput.value.trim();
-    const key = el.sbKeyInput.value.trim();
-    if (!url || !key) return;
-    localStorage.setItem("override27_sb_url", url);
-    localStorage.setItem("override27_sb_key", key);
-    sbClient = null;
-    openOnlineLobby();
-  });
-
+  // Online Lobby Events (100-Room Casino Floor: 001 - 100)
   el.createRoomBtn.addEventListener("click", () => {
     SoundFX.chip();
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let code = "";
-    for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    const roomNum = Math.floor(Math.random() * 100) + 1;
+    const code = String(roomNum).padStart(3, "0");
     joinChannel(code, "HOST");
   });
 
   el.joinRoomBtn.addEventListener("click", () => {
-    const code = el.joinCodeInput.value.trim().toUpperCase();
-    if (code.length < 4) return;
+    let raw = el.joinCodeInput.value.trim().replace(/\D/g, "");
+    if (!raw) return;
+    const num = Number(raw);
+    if (num < 1 || num > 100) {
+      alert("Please enter a valid Table Code between 001 and 100.");
+      return;
+    }
+    const code = String(num).padStart(3, "0");
     SoundFX.chip();
     joinChannel(code, "GUEST");
   });
