@@ -90,7 +90,7 @@ body {
   flex-shrink: 0;
 }
 
-/* ===== 1. CLASSIC CASINO INTRO SPLASH (2 + 7 -> 27) ===== */
+/* ===== 1. CLASSIC "27" -> LUXURY CASINO TRANSITION ===== */
 .intro-screen {
   position: fixed;
   inset: 0;
@@ -101,7 +101,22 @@ body {
   justify-content: center;
   align-items: center;
   cursor: pointer;
-  transition: opacity 0.45s ease, transform 0.45s ease;
+  overflow: hidden;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.intro-velvet-curtain {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, #0f6b43 0%, #063820 75%, #031f11 100%);
+  opacity: 0;
+  animation: classicToCasino 1.1s ease-in-out 1.05s forwards;
+  pointer-events: none;
+}
+
+@keyframes classicToCasino {
+  0% { opacity: 0; clip-path: circle(0% at 50% 50%); }
+  100% { opacity: 0.94; clip-path: circle(85% at 50% 50%); }
 }
 
 .intro-screen.fade-out {
@@ -112,9 +127,118 @@ body {
 
 .intro-stage {
   position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+/* ===== 1B. ROULETTE WHEEL LOADING SCREEN ===== */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: radial-gradient(circle at center, rgba(11, 83, 50, 0.96) 0%, rgba(6, 32, 20, 0.99) 100%);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.roulette-loader-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.roulette-wheel {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px #4a2511, 0 0 0 11px #d4af37, 0 20px 45px rgba(0, 0, 0, 0.55);
+  display: grid;
+  place-items: center;
+}
+
+.roulette-pockets {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    #0f6b43 0deg 15deg,
+    #b91c1c 15deg 30deg,
+    #1c1917 30deg 45deg
+  );
+  animation: spinWheel 2.2s linear infinite;
+}
+
+.roulette-rim {
+  position: absolute;
+  inset: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(212, 175, 55, 0.75);
+  background: radial-gradient(circle, #4a2511 0%, #2a1408 100%);
+  z-index: 2;
+}
+
+.roulette-ball-track {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  z-index: 3;
+  animation: spinBall 1.15s linear infinite;
+}
+
+.roulette-ball {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+  margin: 0 auto;
+}
+
+.roulette-hub {
+  position: relative;
+  z-index: 4;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fde68a, #d4af37);
+  border: 2px solid #78350f;
+  color: #1c1917;
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  font-size: 1.15rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.loading-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1.15rem;
+  color: #fef3c7;
+  letter-spacing: 2px;
+}
+
+.loading-sub {
+  font-size: 0.82rem;
+  color: #a7f3d0;
+  font-weight: 600;
+}
+
+@keyframes spinWheel {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spinBall {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
 }
 
 .intro-digits {
@@ -382,27 +506,33 @@ body {
   flex: 1;
   min-height: 0;
   background: var(--felt-bg);
-  border: 6px solid var(--mahogany);
+  border: 7px solid var(--mahogany);
   outline: 2.5px solid var(--brass);
-  border-radius: 30px;
-  padding: 10px 16px;
+  border-top-left-radius: 26px;
+  border-top-right-radius: 26px;
+  border-bottom-left-radius: 44% 26%;
+  border-bottom-right-radius: 44% 26%;
+  padding: 10px 20px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
+  gap: 5px;
   color: var(--felt-text);
   box-shadow:
-    inset 0 0 60px rgba(0, 0, 0, 0.35),
-    0 14px 28px rgba(28, 25, 23, 0.22);
+    inset 0 0 65px rgba(0, 0, 0, 0.38),
+    0 16px 32px rgba(28, 25, 23, 0.24);
   overflow: hidden;
   transition: background 0.4s ease;
 }
 
 .table-rail {
   position: absolute;
-  inset: 6px;
-  border: 1.5px solid rgba(212, 175, 55, 0.5);
-  border-radius: 22px;
+  inset: 7px;
+  border: 1.5px solid rgba(212, 175, 55, 0.55);
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  border-bottom-left-radius: 44% 26%;
+  border-bottom-right-radius: 44% 26%;
   pointer-events: none;
 }
 
@@ -924,6 +1054,17 @@ body.ring-flame .bet-circle-ring {
 .code-input { width: 110px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 1.35rem; font-weight: 800; letter-spacing: 4px; text-transform: uppercase; border-radius: 12px; border: 2px solid var(--brass); background: var(--page-bg); color: var(--text-main); }
 .waiting-box { text-align: center; padding: 14px 8px 4px; }
 .room-code-display { font-family: 'JetBrains Mono', monospace; font-size: 2.4rem; font-weight: 800; letter-spacing: 8px; color: #991b1b; background: #fef3c7; border: 2px dashed #d4af37; border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+.floor-badge {
+  text-align: center;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1.5px solid #10b981;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
 
 /* QoL Upgrades: Rebet Row, Daily Bonus, Career Stats, Hot Streak */
 .deal-btn-row { display: flex; gap: 8px; }
