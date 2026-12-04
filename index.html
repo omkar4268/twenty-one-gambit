@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>27: OVERRIDE — Tactical Card Lounge</title>
+  <title>27: OVERRIDE — Monte Carlo Casino</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body class="theme-emerald card-classic ring-gold">
   <div class="bg-pattern"></div>
 
-  <!-- ===== 1. INTRO SPLASH SCREEN (2 + 7 -> 27) ===== -->
+  <!-- ===== 1. INTRO SPLASH: CLASSIC "27" -> LUXURY CASINO TRANSITION ===== -->
   <section class="intro-screen" id="intro-screen">
+    <div class="intro-velvet-curtain"></div>
     <div class="intro-stage">
       <div class="intro-digits">
         <span class="digit-2">2</span>
@@ -22,9 +24,25 @@
       </div>
       <div class="intro-ring"></div>
       <div class="intro-sub">OVERRIDE</div>
-      <p class="intro-tagline">TACTICAL CARD DUEL</p>
+      <p class="intro-tagline">MONTE CARLO CASINO LOUNGE</p>
     </div>
-    <span class="skip-hint">Tap anywhere to skip</span>
+    <span class="skip-hint">Tap anywhere to enter</span>
+  </section>
+
+  <!-- ===== 1B. ROULETTE WHEEL LOADING SCREEN ===== -->
+  <section class="loading-overlay hidden" id="loading-overlay">
+    <div class="roulette-loader-box">
+      <div class="roulette-wheel">
+        <div class="roulette-rim"></div>
+        <div class="roulette-pockets"></div>
+        <div class="roulette-ball-track">
+          <div class="roulette-ball"></div>
+        </div>
+        <div class="roulette-hub">27</div>
+      </div>
+      <h3 class="loading-title" id="loading-title">PREPARING CASINO TABLE</h3>
+      <p class="loading-sub" id="loading-sub">Shuffling 52-card Monte Carlo shoe...</p>
+    </div>
   </section>
 
   <!-- ===== 2. MAIN ENTERING MENU ===== -->
@@ -44,7 +62,7 @@
       <div class="menu-hero">
         <div class="hero-logo">27</div>
         <h1>27: OVERRIDE</h1>
-        <p>Draw real cards. Hit 27. Stack your chips.</p>
+        <p>Monte Carlo Edition &bull; Beat the House to 27</p>
       </div>
 
       <div class="menu-buttons">
@@ -52,7 +70,7 @@
           <span class="m-icon">▶</span>
           <div class="m-text">
             <strong>PLAY SOLO</strong>
-            <span>Duel the House Dealer &amp; win chips</span>
+            <span>Challenge the House Dealer &amp; stack chips</span>
           </div>
           <span class="m-arrow">→</span>
         </button>
@@ -60,8 +78,8 @@
         <button class="menu-btn online-btn" id="menu-online-btn">
           <span class="m-icon">🌐</span>
           <div class="m-text">
-            <strong>ONLINE 1v1 (ROOM CODE)</strong>
-            <span>Play with a friend on two different phones</span>
+            <strong>ONLINE CASINO (100 ROOMS)</strong>
+            <span>Generate a Table Code &amp; duel a friend live</span>
           </div>
           <span class="m-arrow">→</span>
         </button>
@@ -70,7 +88,7 @@
           <span class="m-icon">👥</span>
           <div class="m-text">
             <strong>PASS &amp; PLAY (2P)</strong>
-            <span>Play 1v1 on the same device</span>
+            <span>Local 1v1 on the same device</span>
           </div>
           <span class="m-arrow">→</span>
         </button>
@@ -79,7 +97,7 @@
           <span class="m-icon">🛍️</span>
           <div class="m-text">
             <strong>LOUNGE SHOP</strong>
-            <span>Spend chips on tables, card &amp; ring skins</span>
+            <span>Tables, Card Decks &amp; Betting Ring Skins</span>
           </div>
           <span class="m-arrow">→</span>
         </button>
@@ -134,12 +152,12 @@
       </div>
     </header>
 
-    <!-- SLEEK 2D ANIMATED TABLE -->
+    <!-- DYNAMIC CURVED D-SHAPED CASINO TABLE -->
     <main class="table-felt" id="table-felt">
       <div class="table-rail"></div>
       <div class="casino-felt-arc">27 PAYS 2.5&times; &bull; 3+ STREAK +25% &bull; DEALER STANDS ON 22</div>
 
-      <!-- Opponent / Dealer / Player 2 Zone -->
+      <!-- Dealer / Opponent Zone -->
       <section class="zone dealer-zone">
         <div class="zone-header">
           <div class="entity-tag">
@@ -159,24 +177,23 @@
         <div class="cards-row" id="dealer-cards"></div>
       </section>
 
-      <!-- Center Table Strip: Pot & Deck Status -->
+      <!-- Center Table Strip -->
       <section class="table-center">
         <div class="pot-banner">
           <span class="pot-label">TABLE POT</span>
           <span class="pot-value" id="pot-display">0 CHIPS</span>
         </div>
         <div class="deck-status-row">
-          <span class="pool-label">52-CARD DECK: <strong id="deck-count-label">52 LEFT</strong></span>
+          <span class="pool-label">52-CARD SHOE: <strong id="deck-count-label">52 LEFT</strong></span>
           <span class="deck-hint">J / Q / K = 10 &bull; Ace = 1 or 11</span>
         </div>
       </section>
 
-      <!-- Player Side of Table (Cards + Animated 2D Chip Betting Spot) -->
+      <!-- Player Curved Seat Zone -->
       <section class="zone player-zone">
         <div class="player-table-row">
           <div class="cards-row" id="player-cards"></div>
 
-          <!-- 2D Animated Chip Betting Spot with Ring Skins -->
           <div class="table-bet-spot" id="table-bet-spot">
             <div class="bet-circle-ring" id="bet-circle-ring">
               <div class="chip-stack-area" id="chip-stack-area"></div>
@@ -201,7 +218,7 @@
         </div>
       </section>
 
-      <!-- Tactical Gambit Cards -->
+      <!-- Tactical Cards -->
       <section class="gambit-bar" id="gambit-bar">
         <span class="gambit-title">✨ TACTICAL CARDS</span>
         <div class="gambit-slots" id="gambit-slots"></div>
@@ -272,41 +289,35 @@
     </div>
   </div>
 
-  <!-- ===== 4B. ONLINE MULTIPLAYER LOBBY MODAL ===== -->
+  <!-- ===== 4B. ONLINE MULTIPLAYER LOBBY (100-ROOM CASINO FLOOR) ===== -->
   <div class="modal-backdrop hidden" id="online-modal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>🌐 ONLINE 1v1 LOBBY</h2>
+        <h2>🌐 ONLINE CASINO (100 ROOMS)</h2>
         <button class="icon-btn" id="close-online-btn">✕</button>
       </div>
       <div class="modal-body">
-        <div id="online-config-warning" class="online-warn hidden">
-          <strong>⚡ Supabase Key Needed</strong>
-          <p>Paste your free Supabase Project URL &amp; Anon Key below once (or ask your AI assistant to bake them in!).</p>
-          <input type="text" id="sb-url-input" class="online-input" placeholder="https://your-project.supabase.co" />
-          <input type="text" id="sb-key-input" class="online-input" placeholder="Supabase Anon / Publishable Key" />
-          <button class="action-btn primary" id="save-sb-btn" style="width:100%; margin-top:8px;">SAVE &amp; CONNECT</button>
-        </div>
+        <div class="floor-badge" id="floor-badge">🎰 Casino Floor Capacity: Tables 001 – 100</div>
 
         <div id="online-lobby-actions">
           <button class="action-btn primary" id="create-room-btn" style="width:100%; margin-bottom:14px;">
-            <span class="btn-main">CREATE ROOM</span>
-            <span class="btn-sub">Get a 4-letter code for your friend</span>
+            <span class="btn-main">CREATE PRIVATE TABLE</span>
+            <span class="btn-sub">Generates a random Room Code (001–100)</span>
           </button>
 
-          <div class="join-divider"><span>OR JOIN A FRIEND</span></div>
+          <div class="join-divider"><span>OR ENTER FRIEND'S ROOM CODE</span></div>
 
           <div class="join-row">
             <input type="text" id="join-code-input" class="code-input" maxlength="4" placeholder="CODE" />
             <button class="action-btn accent" id="join-room-btn" style="flex:1;">
-              <span class="btn-main">JOIN ROOM</span>
+              <span class="btn-main">JOIN TABLE</span>
             </button>
           </div>
         </div>
 
         <div id="online-waiting-box" class="waiting-box hidden">
-          <div class="room-code-display" id="room-code-display">ABCD</div>
-          <p id="online-status-text">Waiting for friend to join...</p>
+          <div class="room-code-display" id="room-code-display">042</div>
+          <p id="online-status-text">Waiting for player to join...</p>
           <button class="chip-btn clear" id="copy-code-btn" style="margin-top:10px; width:100%;">COPY ROOM CODE</button>
         </div>
       </div>
@@ -383,7 +394,7 @@
               <li><strong>Ace (A):</strong> Automatically counts as <strong>11</strong>, or drops to <strong>1</strong> if 11 would bust you over 27!</li>
             </ul>
           </li>
-          <li><strong>Win / Lose:</strong> Over <strong>27</strong> = Instant <strong>BUST (Lose)</strong>. Lower than opponent (when ≤ 27) = <strong>Lose</strong>. Beat opponent or hit <strong>27</strong> = <strong>Win Chips!</strong></li>
+          <li><strong>Win / Lose:</strong> Over <strong>27</strong> = Instant <strong>BUST (Lose)</strong>. Lower than opponent (when ≤ 27) = <strong>Lose</strong>. Exact <strong>27</strong> pays <strong>2.5×</strong>!</li>
           <li><strong>Tactical Cards:</strong> Use <em>PEEK</em>, <em>NUDGE -2</em>, <em>BOOST +1</em>, or <em>SWAP</em> to outsmart the table.</li>
         </ul>
       </div>
