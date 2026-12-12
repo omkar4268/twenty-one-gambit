@@ -24,7 +24,7 @@
     return sbClient;
   }
 
-  // ===== SOUND ENGINE (Web Audio API — Procedural & Copyright-Free) =====
+  // ===== SOUND ENGINE (Web Audio API - Procedural and Copyright-Free) =====
   const SoundFX = {
     enabled: localStorage.getItem("override27_sound") !== "false",
     ctx: null,
@@ -85,7 +85,7 @@
   const SHOP_CARDS = [
     { id: "card-classic", name: "Classic Ivory", price: 0, preview: "linear-gradient(135deg, #ffffff, #e2e8f0)" },
     { id: "card-gold", name: "24K Gold Foil", price: 750, preview: "linear-gradient(135deg, #fef3c7, #f59e0b)" },
-    { id: "card-holo", name: "Pearl Holo", price: 1200, preview: "linear-gradient(135deg, #e0f2fe, #f3e8ff, #fce7f3)" }
+    { id: "card-platinum", name: "Platinum Slate", price: 1200, preview: "linear-gradient(135deg, #f8fafc, #cbd5e1)" }
   ];
 
   const SHOP_RINGS = [
@@ -99,7 +99,7 @@
   const GAMBIT_POOL = [
     {
       id: "peek",
-      name: "👁️ PEEK",
+      name: "PEEK",
       desc: "Flip opponent's hidden card",
       canUse: (s) => isMyTurn() && !s.opponentRevealed,
       use: () => {
@@ -110,7 +110,7 @@
     },
     {
       id: "nudge_minus",
-      name: "⚡ NUDGE -2",
+      name: "NUDGE -2",
       desc: "Subtract 2 from your total",
       canUse: () => isMyTurn() && sumHand(getActiveHand()) >= 3,
       use: () => {
@@ -120,7 +120,7 @@
     },
     {
       id: "nudge_plus",
-      name: "🔥 BOOST +1",
+      name: "BOOST +1",
       desc: "Add +1 to your current total",
       canUse: () => isMyTurn(),
       use: () => {
@@ -130,7 +130,7 @@
     },
     {
       id: "swap",
-      name: "🔄 SWAP LAST",
+      name: "SWAP LAST",
       desc: "Trade your last card with opponent's",
       canUse: () =>
         isMyTurn() &&
@@ -746,7 +746,7 @@
       "theme-emerald": ["#d4af37", "#10b981", "#fef3c7", "#b91c1c", "#fde047"],
       "theme-royal": ["#d4af37", "#3b82f6", "#dbeafe", "#fef3c7", "#60a5fa"],
       "theme-sunset": ["#d4af37", "#dc2626", "#fb923c", "#fef3c7", "#fde047"],
-      "theme-midnight": ["#22d3ee", "#d4af37", "#a855f7", "#fef3c7", "#34d399"]
+      "theme-midnight": ["#38bdf8", "#d4af37", "#e2e8f0", "#fef3c7", "#34d399"]
     };
     const colors = palettes[state.equippedTheme] || palettes["theme-emerald"];
     for (let i = 0; i < 45; i++) {
@@ -1299,7 +1299,7 @@
         if (state.chips > state.stats.peakChips) state.stats.peakChips = state.chips;
         SoundFX.win();
         haptic(35);
-        const shout = p1 === TARGET ? "27! BOOYAH!!" : state.streak >= 3 ? `🔥 ${state.streak}× BOOYAH!!` : "BOOYAH!!";
+        const shout = p1 === TARGET ? "27! BOOYAH!" : state.streak >= 3 ? `${state.streak}X STREAK BOOYAH!` : "BOOYAH!";
         const reason = p2 > TARGET ? `You (${p1}) vs Dealer Bust (${p2})` : `Your ${p1} vs Dealer ${p2}`;
         showResultOverlay("win", shout, `YOU WON +${profit.toLocaleString()} CHIPS!`, reason);
       } else if (p1 < p2) {
@@ -1400,7 +1400,7 @@
   }
 
   function syncSettingsUI() {
-    el.soundBtn.textContent = SoundFX.enabled ? "🔊" : "🔇";
+    el.soundBtn.textContent = SoundFX.enabled ? "SFX: ON" : "SFX: OFF";
     el.settingSoundToggle.textContent = SoundFX.enabled ? "ON" : "OFF";
     el.settingSoundToggle.classList.toggle("off", !SoundFX.enabled);
 
