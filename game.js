@@ -919,7 +919,7 @@
     const myGambits = getMyDisplayGambits();
     el.gambitSlots.innerHTML = "";
     if (myGambits.length === 0) {
-      el.gambitSlots.innerHTML = `<span style="font-size:0.78rem; color:rgba(255,255,255,0.78);">Deal cards to receive Tactical Cards...</span>`;
+      el.gambitSlots.innerHTML = `<span style="font-size:0.78rem; color:var(--text-muted);">Deal cards to receive Tactical Cards...</span>`;
     } else {
       myGambits.forEach((g, i) => {
         const def = GAMBIT_POOL.find((x) => x.id === g.id);
