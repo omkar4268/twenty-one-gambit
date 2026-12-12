@@ -534,9 +534,9 @@ body {
   outline: 2.5px solid var(--brass);
   border-top-left-radius: 24px;
   border-top-right-radius: 24px;
-  border-bottom-left-radius: 44% 26%;
-  border-bottom-right-radius: 44% 26%;
-  padding: 10px 20px 14px;
+  border-bottom-left-radius: 28% 14%;
+  border-bottom-right-radius: 28% 14%;
+  padding: 10px 22px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -555,8 +555,8 @@ body {
   border: 1.5px solid rgba(212, 175, 55, 0.55);
   border-top-left-radius: 16px;
   border-top-right-radius: 16px;
-  border-bottom-left-radius: 44% 26%;
-  border-bottom-right-radius: 44% 26%;
+  border-bottom-left-radius: 28% 14%;
+  border-bottom-right-radius: 28% 14%;
   pointer-events: none;
 }
 
@@ -887,9 +887,19 @@ body.ring-flame .bet-circle-ring {
 .meter-fill.danger { background: linear-gradient(90deg, #f59e0b, #ea580c); }
 .meter-fill.bust { background: #dc2626; }
 
-/* Tactical Gambits */
-.gambit-bar { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 5px; border-top: 1px solid rgba(212, 175, 55, 0.35); padding-top: 7px; }
-.gambit-title { font-family: 'Cinzel', serif; font-size: 0.66rem; font-weight: 800; letter-spacing: 1.2px; color: #fde68a; }
+/* Tactical Cards Tray (Outside curved table, never clipped) */
+.gambit-bar {
+  flex-shrink: 0;
+  background: var(--card-bg);
+  border: 2px solid var(--brass);
+  border-radius: 10px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 4px 12px rgba(28, 25, 23, 0.06);
+}
+.gambit-title { font-family: 'Cinzel', serif; font-size: 0.66rem; font-weight: 800; letter-spacing: 1.2px; color: var(--accent); }
 .gambit-slots { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .gambit-btn {
