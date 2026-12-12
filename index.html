@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>27: OVERRIDE — Monte Carlo Casino</title>
+  <title>27: OVERRIDE - Monte Carlo Table Game</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -24,7 +25,7 @@
       </div>
       <div class="intro-ring"></div>
       <div class="intro-sub">OVERRIDE</div>
-      <p class="intro-tagline">MONTE CARLO CASINO LOUNGE</p>
+      <p class="intro-tagline">MONTE CARLO TABLE EDITION</p>
     </div>
     <span class="skip-hint">Tap anywhere to enter</span>
   </section>
@@ -40,8 +41,8 @@
         </div>
         <div class="roulette-hub">27</div>
       </div>
-      <h3 class="loading-title" id="loading-title">PREPARING CASINO TABLE</h3>
-      <p class="loading-sub" id="loading-sub">Shuffling 52-card Monte Carlo shoe...</p>
+      <h3 class="loading-title" id="loading-title">PREPARING TABLE</h3>
+      <p class="loading-sub" id="loading-sub">Shuffling 52-card shoe...</p>
     </div>
   </section>
 
@@ -49,81 +50,78 @@
   <section class="menu-screen hidden" id="menu-screen">
     <div class="menu-card">
       <div class="menu-top-bar">
-        <div class="menu-chip-pill">
+        <div class="menu-chip-box">
           <span class="mini-chip"></span>
           <strong id="menu-chips">1,000 CHIPS</strong>
         </div>
-        <div class="menu-streak-pill">
-          <span>🔥</span>
-          <strong id="menu-streak">0 Streak</strong>
+        <div class="menu-streak-box">
+          <strong id="menu-streak">0 STREAK</strong>
         </div>
       </div>
 
       <div class="menu-hero">
         <div class="hero-logo">27</div>
         <h1>27: OVERRIDE</h1>
-        <p>Monte Carlo Edition &bull; Beat the House to 27</p>
+        <p>52-card tactical table game. Beat the dealer to 27 without busting.</p>
       </div>
 
       <div class="menu-buttons">
         <button class="menu-btn play-btn" id="menu-play-btn">
-          <span class="m-icon">▶</span>
           <div class="m-text">
             <strong>PLAY SOLO</strong>
-            <span>Challenge the House Dealer &amp; stack chips</span>
+            <span>Challenge the House Dealer and wager virtual chips</span>
           </div>
-          <span class="m-arrow">→</span>
+          <span class="m-arrow">&rarr;</span>
         </button>
 
         <button class="menu-btn online-btn" id="menu-online-btn">
-          <span class="m-icon">🌐</span>
           <div class="m-text">
-            <strong>ONLINE CASINO (100 ROOMS)</strong>
-            <span>Generate a Table Code &amp; duel a friend live</span>
+            <strong>ONLINE 1V1 (100 ROOMS)</strong>
+            <span>Generate a 3-digit room code and duel a friend live</span>
           </div>
-          <span class="m-arrow">→</span>
+          <span class="m-arrow">&rarr;</span>
         </button>
 
         <button class="menu-btn multi-btn" id="menu-multi-btn">
-          <span class="m-icon">👥</span>
           <div class="m-text">
-            <strong>PASS &amp; PLAY (2P)</strong>
-            <span>Local 1v1 on the same device</span>
+            <strong>PASS AND PLAY (2P)</strong>
+            <span>Local 1v1 match on the same device</span>
           </div>
-          <span class="m-arrow">→</span>
+          <span class="m-arrow">&rarr;</span>
         </button>
 
         <button class="menu-btn shop-btn" id="menu-shop-btn">
-          <span class="m-icon">🛍️</span>
           <div class="m-text">
             <strong>LOUNGE SHOP</strong>
-            <span>Tables, Card Decks &amp; Betting Ring Skins</span>
+            <span>Unlock table felts, card decks, and betting ring skins</span>
           </div>
-          <span class="m-arrow">→</span>
+          <span class="m-arrow">&rarr;</span>
         </button>
 
         <div class="menu-row-2">
           <button class="menu-btn small-btn bonus-btn" id="menu-bonus-btn">
-            <span>🎁</span>
             <strong id="bonus-btn-text">DAILY +300</strong>
           </button>
           <button class="menu-btn small-btn" id="menu-stats-btn">
-            <span>🏆</span>
             <strong>CAREER STATS</strong>
           </button>
         </div>
 
         <div class="menu-row-2">
           <button class="menu-btn small-btn" id="menu-settings-btn">
-            <span>⚙️</span>
             <strong>SETTINGS</strong>
           </button>
           <button class="menu-btn small-btn" id="menu-rules-btn">
-            <span>📖</span>
             <strong>HOW TO PLAY</strong>
           </button>
         </div>
       </div>
+
+      <footer class="legal-footer">
+        <a href="privacy.html">Privacy Policy</a>
+        <span>&bull;</span>
+        <a href="terms.html">Terms and Conditions</a>
+      </footer>
     </div>
   </section>
 
@@ -131,7 +129,7 @@
   <div class="app-shell hidden" id="game-screen">
     <header class="hud">
       <div class="brand">
-        <button class="icon-btn back-btn" id="back-menu-btn" title="Back to Menu">←</button>
+        <button class="icon-btn back-btn" id="back-menu-btn" title="Back to Menu">&larr;</button>
         <div class="brand-text">
           <h1 id="game-mode-title">SOLO DUEL</h1>
           <span class="subtitle" id="game-mode-sub">Vs. House Dealer</span>
@@ -139,15 +137,15 @@
       </div>
 
       <div class="hud-stats">
-        <div class="stat-pill" id="p1-chips-pill">
+        <div class="stat-box-hud" id="p1-chips-pill">
           <span class="stat-label" id="p1-chips-label">YOUR CHIPS</span>
           <span class="stat-value gold" id="chips-display">1,000</span>
         </div>
-        <div class="stat-pill" id="streak-pill">
+        <div class="stat-box-hud" id="streak-pill">
           <span class="stat-label" id="right-stat-label">STREAK</span>
           <span class="stat-value teal" id="streak-display">0</span>
         </div>
-        <button class="icon-btn" id="sound-btn" aria-label="Toggle Sound" title="Toggle Sound">🔊</button>
+        <button class="icon-btn text-icon-btn" id="sound-btn" aria-label="Toggle Sound" title="Toggle Sound">SFX</button>
         <button class="icon-btn" id="rules-btn" aria-label="How to Play" title="How to Play">?</button>
       </div>
     </header>
@@ -155,7 +153,7 @@
     <!-- DYNAMIC CURVED D-SHAPED CASINO TABLE -->
     <main class="table-felt" id="table-felt">
       <div class="table-rail"></div>
-      <div class="casino-felt-arc">27 PAYS 2.5&times; &bull; 3+ STREAK +25% &bull; DEALER STANDS ON 22</div>
+      <div class="casino-felt-arc">27 PAYS 2.5X &bull; 3+ STREAK +25% &bull; DEALER STANDS ON 22</div>
 
       <!-- Dealer / Opponent Zone -->
       <section class="zone dealer-zone">
@@ -171,7 +169,7 @@
         </div>
 
         <div class="dealer-dialogue" id="dealer-dialogue">
-          "Tap chips below to place your bet on the table!"
+          "Tap chips below to place your bet on the table."
         </div>
 
         <div class="cards-row" id="dealer-cards"></div>
@@ -220,7 +218,7 @@
 
       <!-- Tactical Cards -->
       <section class="gambit-bar" id="gambit-bar">
-        <span class="gambit-title">✨ TACTICAL CARDS</span>
+        <span class="gambit-title">TACTICAL CARDS</span>
         <div class="gambit-slots" id="gambit-slots"></div>
       </section>
     </main>
@@ -231,7 +229,7 @@
         <div class="bet-chips">
           <button class="chip-btn chip-red" data-bet="50">+50</button>
           <button class="chip-btn chip-blue" data-bet="100">+100</button>
-          <button class="chip-btn chip-purple" data-bet="250">+250</button>
+          <button class="chip-btn chip-gold" data-bet="250">+250</button>
           <button class="chip-btn all-in" data-bet="all">ALL IN</button>
           <button class="chip-btn clear" id="clear-bet-btn">CLEAR</button>
         </div>
@@ -250,10 +248,10 @@
         </button>
         <button class="action-btn secondary" id="stand-btn">
           <span class="btn-main">STAND</span>
-          <span class="btn-sub">Lock &amp; End Turn</span>
+          <span class="btn-sub">Lock and End Turn</span>
         </button>
         <button class="action-btn accent" id="double-btn">
-          <span class="btn-main">2× DOUBLE</span>
+          <span class="btn-main">2X DOUBLE</span>
           <span class="btn-sub">2x Chips + 1 Draw</span>
         </button>
       </div>
@@ -264,12 +262,12 @@
     </footer>
   </div>
 
-  <!-- ===== BANGER VICTORY / ROUND RESULT OVERLAY ===== -->
+  <!-- ===== VICTORY / ROUND RESULT OVERLAY ===== -->
   <div class="victory-overlay hidden" id="victory-overlay">
     <div class="confetti-layer" id="confetti-layer"></div>
     <div class="victory-card" id="victory-card">
-      <div class="victory-shout" id="victory-shout">BOOYAH!!</div>
-      <div class="victory-sub" id="victory-sub">YOU WON +200 CHIPS!</div>
+      <div class="victory-shout" id="victory-shout">BOOYAH!</div>
+      <div class="victory-sub" id="victory-sub">YOU WON +200 CHIPS</div>
       <div class="victory-scores" id="victory-scores">27 vs 22</div>
       <button class="action-btn primary play-again-btn" id="overlay-play-again-btn">
         <span class="btn-main">PLAY AGAIN?</span>
@@ -280,11 +278,10 @@
   <!-- ===== 4. PASS & PLAY PRIVACY CURTAIN (2P MODE) ===== -->
   <div class="modal-backdrop hidden" id="pass-modal">
     <div class="modal-card pass-card">
-      <div class="pass-icon">📱</div>
       <h2 id="pass-title">PASS DEVICE TO PLAYER 2</h2>
-      <p id="pass-desc">Player 1 has locked their hand. Don't peek at their hidden card!</p>
+      <p id="pass-desc">Player 1 has locked their hand. Do not look at their hidden card.</p>
       <button class="action-btn primary" id="pass-ready-btn" style="width:100%; margin-top:14px;">
-        <span class="btn-main">I'M READY — START TURN</span>
+        <span class="btn-main">READY - START TURN</span>
       </button>
     </div>
   </div>
@@ -293,19 +290,19 @@
   <div class="modal-backdrop hidden" id="online-modal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>🌐 ONLINE CASINO (100 ROOMS)</h2>
-        <button class="icon-btn" id="close-online-btn">✕</button>
+        <h2>ONLINE 1V1 LOBBY</h2>
+        <button class="icon-btn" id="close-online-btn">&times;</button>
       </div>
       <div class="modal-body">
-        <div class="floor-badge" id="floor-badge">🎰 Casino Floor Capacity: Tables 001 – 100</div>
+        <div class="floor-badge" id="floor-badge">Table Floor Capacity: Rooms 001 - 100</div>
 
         <div id="online-lobby-actions">
           <button class="action-btn primary" id="create-room-btn" style="width:100%; margin-bottom:14px;">
             <span class="btn-main">CREATE PRIVATE TABLE</span>
-            <span class="btn-sub">Generates a random Room Code (001–100)</span>
+            <span class="btn-sub">Generates a random Room Code (001-100)</span>
           </button>
 
-          <div class="join-divider"><span>OR ENTER FRIEND'S ROOM CODE</span></div>
+          <div class="join-divider"><span>OR ENTER ROOM CODE</span></div>
 
           <div class="join-row">
             <input type="text" id="join-code-input" class="code-input" maxlength="4" placeholder="CODE" />
@@ -328,12 +325,12 @@
   <div class="modal-backdrop hidden" id="shop-modal">
     <div class="modal-card shop-card">
       <div class="modal-head">
-        <h2>🛍️ LOUNGE SHOP</h2>
+        <h2>LOUNGE SHOP</h2>
         <div class="shop-balance"><span class="mini-chip"></span> <span id="shop-chips-val">1,000 CHIPS</span></div>
-        <button class="icon-btn" id="close-shop-btn">✕</button>
+        <button class="icon-btn" id="close-shop-btn">&times;</button>
       </div>
       <div class="modal-body">
-        <p class="shop-subtitle">Spend your chips to customize your table, cards &amp; betting ring!</p>
+        <p class="shop-subtitle">Spend virtual chips to customize your table, deck, and betting ring.</p>
         <h3 class="shop-sec-title">Table Felt Themes</h3>
         <div class="shop-grid" id="shop-themes-grid"></div>
         <h3 class="shop-sec-title" style="margin-top:12px;">Card Deck Skins</h3>
@@ -348,27 +345,27 @@
   <div class="modal-backdrop hidden" id="settings-modal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>⚙️ SETTINGS</h2>
-        <button class="icon-btn" id="close-settings-btn">✕</button>
+        <h2>SETTINGS</h2>
+        <button class="icon-btn" id="close-settings-btn">&times;</button>
       </div>
       <div class="modal-body settings-list">
         <div class="setting-row">
           <div>
             <strong>Sound Effects</strong>
-            <span>Crisp card flips &amp; win chimes</span>
+            <span>Card flips and win chimes</span>
           </div>
           <button class="toggle-btn" id="setting-sound-toggle">ON</button>
         </div>
         <div class="setting-row">
           <div>
             <strong>Fast Animations</strong>
-            <span>Snappier dealer turns</span>
+            <span>Shorter dealer delays</span>
           </div>
           <button class="toggle-btn" id="setting-fast-toggle">OFF</button>
         </div>
         <div class="setting-row">
           <div>
-            <strong>Reset Chips &amp; Progress</strong>
+            <strong>Reset Chips and Progress</strong>
             <span>Start fresh with 1,000 chips</span>
           </div>
           <button class="danger-btn" id="reset-save-btn">RESET</button>
@@ -381,21 +378,21 @@
   <div class="modal-backdrop hidden" id="rules-modal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>📖 HOW TO PLAY — 27: OVERRIDE</h2>
-        <button class="icon-btn" id="close-rules-btn">✕</button>
+        <h2>HOW TO PLAY: 27 OVERRIDE</h2>
+        <button class="icon-btn" id="close-rules-btn">&times;</button>
       </div>
       <div class="modal-body">
         <ul class="rules-list">
           <li><strong>The Goal:</strong> Get your hand total as close to <strong>27</strong> as possible without going over.</li>
-          <li><strong>Real 52-Card Deck:</strong>
+          <li><strong>52-Card Deck Values:</strong>
             <ul>
-              <li><strong>2–10:</strong> Face value (2 to 10).</li>
+              <li><strong>2 to 10:</strong> Face value (2 to 10).</li>
               <li><strong>Jack (J), Queen (Q), King (K):</strong> Worth <strong>10</strong> each.</li>
-              <li><strong>Ace (A):</strong> Automatically counts as <strong>11</strong>, or drops to <strong>1</strong> if 11 would bust you over 27!</li>
+              <li><strong>Ace (A):</strong> Counts as <strong>11</strong>, or drops to <strong>1</strong> automatically if 11 would bust you over 27.</li>
             </ul>
           </li>
-          <li><strong>Win / Lose:</strong> Over <strong>27</strong> = Instant <strong>BUST (Lose)</strong>. Lower than opponent (when ≤ 27) = <strong>Lose</strong>. Exact <strong>27</strong> pays <strong>2.5×</strong>!</li>
-          <li><strong>Tactical Cards:</strong> Use <em>PEEK</em>, <em>NUDGE -2</em>, <em>BOOST +1</em>, or <em>SWAP</em> to outsmart the table.</li>
+          <li><strong>Win and Lose:</strong> Over <strong>27</strong> is an instant <strong>Bust (Loss)</strong>. Lower than opponent (when 27 or under) is a <strong>Loss</strong>. Exact <strong>27</strong> pays <strong>2.5x</strong>.</li>
+          <li><strong>Tactical Cards:</strong> Use <em>PEEK</em>, <em>NUDGE -2</em>, <em>BOOST +1</em>, or <em>SWAP LAST</em> during your turn.</li>
         </ul>
       </div>
     </div>
@@ -405,8 +402,8 @@
   <div class="modal-backdrop hidden" id="stats-modal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>🏆 CAREER STATS</h2>
-        <button class="icon-btn" id="close-stats-btn">✕</button>
+        <h2>CAREER STATS</h2>
+        <button class="icon-btn" id="close-stats-btn">&times;</button>
       </div>
       <div class="modal-body">
         <div class="stats-grid">
@@ -414,10 +411,10 @@
           <div class="stat-box"><span class="sb-label">WIN RATE</span><strong id="st-winrate">0%</strong></div>
           <div class="stat-box"><span class="sb-label">BEST STREAK</span><strong id="st-best-streak">0</strong></div>
           <div class="stat-box"><span class="sb-label">PEAK CHIPS</span><strong id="st-peak-chips">1,000</strong></div>
-          <div class="stat-box"><span class="sb-label">EXACT 27s HIT</span><strong id="st-27s">0</strong></div>
+          <div class="stat-box"><span class="sb-label">EXACT 27S HIT</span><strong id="st-27s">0</strong></div>
           <div class="stat-box"><span class="sb-label">TOTAL WON</span><strong id="st-total-won">0</strong></div>
         </div>
-        <p class="kb-hint">💻 Desktop Shortcuts: <strong>Space/H</strong> Hit &bull; <strong>Enter/S</strong> Stand &bull; <strong>D</strong> Double &bull; <strong>1/2</strong> Tactical Cards</p>
+        <p class="kb-hint">Shortcuts: <strong>Space/H</strong> Hit &bull; <strong>Enter/S</strong> Stand &bull; <strong>D</strong> Double &bull; <strong>1/2</strong> Tactical Cards</p>
       </div>
     </div>
   </div>
